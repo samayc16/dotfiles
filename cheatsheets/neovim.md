@@ -127,6 +127,9 @@ In `Cargo.toml`, crates.nvim shows the latest version of each dependency; `gra` 
 | `<leader>gg` / `<leader>gl` / `<leader>gB` | lazygit / file log / open on GitHub |
 | `<leader>tb` | toggle inline git blame |
 | `Ctrl-h/j/k/l` | move between splits, terminal splits (Claude) and tmux panes; `Ctrl-k` works from insert mode too. Back in a terminal you left typing, you keep typing |
+| `Ctrl-w H` / `J` / `K` / `L` | move this split to the far left / bottom / top / right, full height or width. Learn's README and code side by side with Claude across the bottom: `Ctrl-w J` in Claude's split (`Esc Esc` first, as in any terminal split) |
+| `Ctrl-w r` / `R` · `Ctrl-w x` | rotate the splits in this row or column · swap this split with the next |
+| `Ctrl-w =` · `Ctrl-w T` | even out split sizes · move this split to a tab of its own |
 | `<leader>tt` or `Ctrl-/` | toggle terminal (a floating one keeps `Ctrl-h/j/k/l` for its program) |
 | `<leader>bs` | restore this directory's session (files and splits from last time) |
 | `<leader>tz` | toggle zen mode (centred, no bars) |

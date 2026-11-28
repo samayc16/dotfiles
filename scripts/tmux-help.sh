@@ -82,6 +82,7 @@ row "$Y" "> <"  "swap right / left"            "$G" "z"         "zoom toggle"
 row "$Y" "Tab"  "last window"                  "$G" "Space"     "cycle layouts"
 row "$Y" "q"    "show pane numbers"            "$G" "C-o/M-o"   "rotate fwd / back"
 row ""   ""     ""                             "$G" "=  |"      "balance h / v"
+row ""   ""     ""                             "$G" "{  }"      "swap with prev / next"
 echo ""
 
 section "$V" "SESSIONS"                        "$O" "COPY MODE"

@@ -28,7 +28,8 @@
 | `prefix "` or `-` | split stacked (top/bottom) |
 | `prefix %` or `_` | split side-by-side (left/right) |
 | `prefix z` | zoom toggle |
-| `prefix Space` | cycle layouts |
+| `prefix Space` | cycle layouts (side by side, stacked, one big pane plus the rest, tiled) |
+| `prefix {` / `}` · `prefix Ctrl-o` | swap this pane with the previous / next · rotate every pane one place |
 | `prefix =` / `\|` | balance horizontally / vertically |
 | `prefix q` | show pane numbers |
 | `prefix x` | kill pane (confirms) |
