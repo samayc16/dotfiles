@@ -508,6 +508,37 @@ def nav_from_visual_mode(s):
         raise Failure("the selection Claude sees changed to %r after reaching Claude" % (context(),))
 
 
+def quit_all_from_claude(s, command, only_claude=False):
+    """Type `command` in normal mode in Claude's split; nvim must exit."""
+    s.start_nvim()
+    log, claude = s.open_claude()
+    if only_claude:
+        s.nvim.lua("vim.cmd.only() return true")
+    s.type(b"\x1c\x0e")  # Ctrl-\ Ctrl-n
+    s.wait_state("normal mode in Claude's split", win=claude, mode="nt")
+    s.type(command + b"\r")
+    wait_for("nvim to quit after %s" % command.decode(), lambda: not Path(s.nvim.sock).exists())
+
+
+@test
+def quit_all_from_claude_split(s):
+    """:qa! typed in Claude's split quits nvim, as it does from a file. snacks closes its
+    terminals as nvim exits, and Neovim refuses to quit when the window the command came from closes."""
+    quit_all_from_claude(s, b":qa!")
+
+
+@test
+def quit_all_from_claude_split_without_bang(s):
+    """:qa from Claude's split quits too: Claude's running job doesn't hold it up."""
+    quit_all_from_claude(s, b":qa")
+
+
+@test
+def quit_all_when_claude_is_the_only_window(s):
+    """:qa! with nothing but Claude's split open (no editor window to move to) still quits."""
+    quit_all_from_claude(s, b":qa!", only_claude=True)
+
+
 @test
 def nav_to_tmux_pane_and_back(s):
     """At nvim's edge Ctrl-l moves to the next tmux pane, from a buffer or a terminal;
