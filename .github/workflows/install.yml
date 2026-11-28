@@ -106,7 +106,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: zsh (the update prompt's tests drive it)
         run: sudo apt-get install -y -qq zsh >/dev/null
-      - name: Unit tests (installer, pins, dotfiles CLI, update prompt, focus timer; stdlib unittest)
+      - name: Unit tests (installer, pins, dotfiles CLI, update prompt, focus timer, branch cleanup; stdlib unittest)
         run: python3 -m unittest discover -s installer/tests -t . -v
       - name: Unit tests (learn)
         working-directory: learn
@@ -116,7 +116,7 @@ jobs:
           shellcheck -x -P install.d -s bash install.d/*.sh bin/dotfiles bin/cheat scripts/build-release.sh
           shellcheck -S warning -x -P install.d -s bash learn/fetch.sh
           shellcheck -s sh install.sh install-arch.sh .github/ci/verify.sh scripts/focus.sh
-          shellcheck -s bash .github/ci/centos7.sh .github/ci/report.sh scripts/bump-plugins.sh
+          shellcheck -s bash .github/ci/centos7.sh .github/ci/report.sh .github/ci/delete-merged-branches.sh scripts/bump-plugins.sh
       - name: zsh syntax
         run: for f in zshrc zsh/*.zsh; do zsh -n "$f"; done
 

@@ -1,0 +1,25 @@
+# A branch merged into main is deleted. A pull request's branch GitHub deletes itself (Settings,
+# "Automatically delete head branches"); this deletes one merged by a push to main, the way these
+# dotfiles are merged (.github/ci/delete-merged-branches.sh says which branches go).
+name: delete merged branches
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Delete the branches this push merged
+        run: .github/ci/delete-merged-branches.sh
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
