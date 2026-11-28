@@ -470,6 +470,45 @@ def claude_send_selection_focuses_claude(s):
 
 
 @test
+def nav_from_visual_mode(s):
+    """Ctrl-h/j/k/l work in visual mode too (Vim's own Ctrl-j just extends the selection):
+    out of a side-by-side split, and down into Claude moved along the bottom with Ctrl-w J,
+    where the lines still selected are Claude's context."""
+    code = s.tmp / "code.py"
+    code.write_text("one\ntwo\nthree\nfour\n")
+    s.start_nvim(code)
+    right = s.nvim.lua("vim.cmd.vsplit() return vim.api.nvim_get_current_win()")  # splitright
+    s.type(b"v" + CTRL["h"])
+    left = wait_for("Ctrl-h out of visual mode", lambda: s.nvim.state()["win"] != right and s.nvim.state()["win"])
+    s.wait_state("the left split, visual mode over", win=left, mode="n")
+    s.nvim.lua("vim.api.nvim_win_close(%d, true) return true" % right)
+
+    log, claude = s.open_claude(connect=True)
+    s.nvim.lua("vim.cmd.wincmd('J') return true")  # Claude across the bottom
+    s.type(CTRL["k"])
+    s.wait_state("the file above Claude", buftype="", mode="n")
+    s.type(b"jVj")
+    s.wait_state("lines 2-3 selected", mode="V")
+    s.type(CTRL["j"])
+    s.wait_state("Ctrl-j down into Claude, typing", win=claude, mode="t")
+    s.assert_nothing_typed(log)
+
+    def context():
+        sent = s.ide_messages(log, "selection_changed")
+        last = sent[-1] if sent else None
+        if not last or last["selection"]["isEmpty"]:
+            return None
+        return last["filePath"], last["selection"]["start"]["line"], last["selection"]["end"]["line"]
+
+    got = wait_for("Claude to see the selected lines", context)
+    if not got[0].endswith("code.py") or got[1:] != (1, 2):
+        raise Failure("Claude's context is %r, wanted code.py lines 1-2 (0-based)" % (got,))
+    time.sleep(SETTLE)
+    if context() != got:
+        raise Failure("the selection Claude sees changed to %r after reaching Claude" % (context(),))
+
+
+@test
 def nav_to_tmux_pane_and_back(s):
     """At nvim's edge Ctrl-l moves to the next tmux pane, from a buffer or a terminal;
     Ctrl-h in a non-vim pane comes back. Neither pane's program sees the keys."""
