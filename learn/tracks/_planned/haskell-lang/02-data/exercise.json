@@ -1,0 +1,24 @@
+{
+  "title": "Data: a syntax tree, an evaluator and a pretty-printer",
+  "difficulty": 3,
+  "xp": 80,
+  "concepts": [
+    "algebraic data types",
+    "pattern matching",
+    "structural recursion",
+    "Maybe and Either for failure",
+    "records",
+    "type classes with default methods",
+    "deriving Eq, Show, Enum, Bounded",
+    "precedence-aware printing"
+  ],
+  "files": [
+    "src/Mini/Syntax.hs",
+    "src/Mini/Eval.hs",
+    "src/Mini/Pretty.hs"
+  ],
+  "open": "src/Mini/Syntax.hs",
+  "check": "check.sh",
+  "status": "planned",
+  "hints": []
+}

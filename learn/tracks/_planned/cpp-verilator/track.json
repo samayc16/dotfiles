@@ -1,0 +1,15 @@
+{
+  "name": "C++ · Build: a Verilator testbench",
+  "slug": "cpp-verilator",
+  "language": "cpp",
+  "description": "Grow one Verilator testbench in modern C++: a constexpr golden model, a RAII simulation harness with waveforms, a generic scoreboard that catches injected bugs, seeded constrained random run to coverage closure, DPI-C in both directions behind a safe C ABI, and a fixed-point systolic array scaled across threads.",
+  "kind": "project",
+  "order": [
+    "01-model",
+    "02-verilate",
+    "03-scoreboard",
+    "04-constrained-random",
+    "05-dpi-c",
+    "06-scale"
+  ]
+}

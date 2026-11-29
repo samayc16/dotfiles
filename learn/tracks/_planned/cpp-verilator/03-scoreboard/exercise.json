@@ -1,0 +1,22 @@
+{
+  "title": "A scoreboard that catches bugs",
+  "difficulty": 4,
+  "xp": 70,
+  "concepts": [
+    "customization points and ADL",
+    "requires-expressions",
+    "class template argument deduction",
+    "std::formatter and std::formattable",
+    "custom operator==",
+    "mutation testing"
+  ],
+  "files": [
+    "include/vtb/scoreboard.hpp",
+    "tb/fifo_view.hpp",
+    "tb/fifo_tb.cpp"
+  ],
+  "open": "include/vtb/scoreboard.hpp",
+  "check": "check.sh",
+  "status": "planned",
+  "hints": []
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Haskell · Build: a small language, parser to REPL",
+  "slug": "haskell-lang",
+  "language": "haskell",
+  "description": "Build Mini, a small programming language, in six stages: a lexer from pipelines of small functions, an AST with a pure evaluator and pretty-printer, parser combinators from scratch, monads and State for statements, a REPL on mtl transformers, then closures, laziness and your own QuickCheck. The functional ideas arrive when the program needs them. GHC and its bundled libraries only, so it runs offline.",
+  "kind": "project",
+  "order": [
+    "01-pipelines",
+    "02-data",
+    "03-parsing",
+    "04-monads",
+    "05-real-program",
+    "06-functions-and-laziness"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Pipelines: a lexer from small functions",
+  "difficulty": 2,
+  "xp": 60,
+  "concepts": [
+    "currying",
+    "partial application",
+    "sections",
+    "composition and point-free style",
+    "map, filter, zip, zipWith",
+    "foldr",
+    "foldl' and scanl",
+    "span and break",
+    "lazy streaming"
+  ],
+  "files": [
+    "src/Mini/Lexer.hs"
+  ],
+  "open": "src/Mini/Lexer.hs",
+  "check": "check.sh",
+  "status": "planned",
+  "hints": []
+}

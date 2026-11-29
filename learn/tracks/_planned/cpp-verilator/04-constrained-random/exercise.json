@@ -1,0 +1,25 @@
+{
+  "title": "Constrained random until coverage closes",
+  "difficulty": 4,
+  "xp": 80,
+  "concepts": [
+    "<random> engines vs distributions",
+    "reproducible seeds",
+    "constraints as lambdas",
+    "fold expressions",
+    "std::expected",
+    "Generator concept",
+    "std::function",
+    "functional coverage and crosses"
+  ],
+  "files": [
+    "include/vtb/random.hpp",
+    "include/vtb/coverage.hpp",
+    "tb/fifo_stimulus.hpp",
+    "tb/fifo_tb.cpp"
+  ],
+  "open": "include/vtb/random.hpp",
+  "check": "check.sh",
+  "status": "planned",
+  "hints": []
+}

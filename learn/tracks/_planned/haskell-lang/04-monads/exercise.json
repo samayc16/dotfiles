@@ -1,0 +1,28 @@
+{
+  "title": "Monads: statements, variables and State from scratch",
+  "difficulty": 4,
+  "xp": 120,
+  "concepts": [
+    "Monad and >>=",
+    "do-notation desugaring",
+    "MonadFail",
+    "context-sensitive parsing",
+    "Either as a monad",
+    "State from scratch",
+    "failure inside State",
+    "traverse, mapM_, foldM, when"
+  ],
+  "files": [
+    "src/Mini/State.hs",
+    "src/Mini/Interp.hs",
+    "src/Mini/Syntax.hs",
+    "src/Mini/Parser/Core.hs",
+    "src/Mini/Parser.hs",
+    "src/Mini/Eval.hs",
+    "src/Mini/Pretty.hs"
+  ],
+  "open": "src/Mini/State.hs",
+  "check": "check.sh",
+  "status": "planned",
+  "hints": []
+}

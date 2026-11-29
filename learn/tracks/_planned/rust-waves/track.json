@@ -1,0 +1,15 @@
+{
+  "name": "Rust · Build: waves, a waveform query tool",
+  "slug": "rust-waves",
+  "language": "rust",
+  "description": "Build waves, a std-only command-line tool that answers questions about simulation dumps: a zero-copy VCD lexer, a typed header with real error messages, four-state values with binary-searched lookups, a small query language evaluated lazily, a CLI with table, CSV and JSON output, and a parallel loader for gigabyte dumps.",
+  "kind": "project",
+  "order": [
+    "01-lexer",
+    "02-header",
+    "03-values",
+    "04-queries",
+    "05-cli",
+    "06-fast"
+  ]
+}

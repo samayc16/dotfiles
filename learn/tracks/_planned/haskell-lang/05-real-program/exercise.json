@@ -1,0 +1,25 @@
+{
+  "title": "A real program: transformers and a REPL",
+  "difficulty": 4,
+  "xp": 120,
+  "concepts": [
+    "monad transformers",
+    "lift and liftIO",
+    "mtl classes",
+    "transformer stack order",
+    "ReaderT and local",
+    "pure core, IO shell",
+    "IO exceptions",
+    "Data.Map"
+  ],
+  "files": [
+    "src/Mini/Interp.hs",
+    "src/Mini/Repl.hs",
+    "src/Mini/Syntax.hs",
+    "src/Mini/Pretty.hs"
+  ],
+  "open": "src/Mini/Repl.hs",
+  "check": "check.sh",
+  "status": "planned",
+  "hints": []
+}

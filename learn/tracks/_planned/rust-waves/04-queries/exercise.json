@@ -1,0 +1,26 @@
+{
+  "title": "Queries: a small language, evaluated lazily",
+  "difficulty": 4,
+  "xp": 75,
+  "concepts": [
+    "recursive enums with Box",
+    "recursive descent parsing with precedence",
+    "Display that round-trips",
+    "operator overloading (BitAnd, BitOr, Not)",
+    "closures as compiled code (Box<dyn Fn>)",
+    "lazy iterator pipelines",
+    "impl Trait returns and use<..> capture (edition 2024)",
+    "DoubleEndedIterator",
+    "binary search windows"
+  ],
+  "files": [
+    "src/query/mod.rs",
+    "src/value.rs",
+    "src/trace.rs",
+    "src/lib.rs"
+  ],
+  "open": "src/query/mod.rs",
+  "check": "check.sh",
+  "status": "planned",
+  "hints": []
+}
