@@ -418,13 +418,22 @@ Real parsers to read. Once fetched, each repository lives under:
 ~/learn/projects/haskell/<name>/
 ```
 
-- **shellcheck**: imports Parsec, hiding its `<?>` to define its own, as you just did. Search for `readCondOr = chainl1 readCondAnd readCondAndOp`: that's your `or` rule, for `[[ … ]]` conditions.
+- **shellcheck**: imports Parsec, hiding its `<?>` to define its own, as you just did. Search for this line: it's your `or` rule, for `[[ … ]]` conditions.
+
+  ```haskell
+  readCondOr = chainl1 readCondAnd readCondAndOp
+  ```
 
   ```
   src/ShellCheck/Parser.hs
   ```
 
-- **pandoc**: `type MarkdownParser m = ParsecT Sources ParserState m`, a whole Markdown dialect as combinators.
+- **pandoc**: a whole Markdown dialect as combinators, in this parser type:
+
+  ```haskell
+  type MarkdownParser m =
+    ParsecT Sources ParserState m
+  ```
 
   ```
   src/Text/Pandoc/Readers/Markdown.hs

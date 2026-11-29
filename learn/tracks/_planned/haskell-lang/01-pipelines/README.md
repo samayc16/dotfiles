@@ -379,7 +379,12 @@ Real lexers to read. Once `learn/fetch.sh` has fetched them, each repository liv
   compiler/GHC/Parser/Lexer.x
   ```
 
-- **hadolint**: `type Rule args = Foldl.Fold (InstructionPos args) Failures`. Every Dockerfile lint rule is a fold, the same idea as `foldr` here, packaged so many rules run in one pass.
+- **hadolint**: every Dockerfile lint rule is a fold, the same idea as `foldr` here, packaged so many rules run in one pass:
+
+  ```haskell
+  type Rule args =
+    Foldl.Fold (InstructionPos args) Failures
+  ```
 
   ```
   src/Hadolint/Rule.hs

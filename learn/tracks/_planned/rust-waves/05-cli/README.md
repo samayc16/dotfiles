@@ -168,7 +168,7 @@ Tried by hand, on its own source:
 
 ```text
 $ grab fn src/main.rs | head -1
-fn parse_args(args: impl IntoIterator<…>) -> …
+fn parse_args(
 $ printf 'a\nfn x\n' | grab fn -; echo $?
 fn x
 0
@@ -181,7 +181,7 @@ $ grab -- --max src/main.rs | head -1
 /// `grab [--max N] PATTERN [FILE|-]`: print the
 ```
 
-(The first output line is shortened here.) Note that the `No such file` message doesn't name the file: `io::Error` never knows the path. Add it yourself, as `waves` must.
+Note that the `No such file` message doesn't name the file: `io::Error` never knows the path. Add it yourself, as `waves` must.
 
 ### Broken pipes
 
@@ -563,7 +563,7 @@ waves: bad.vcd:2: bad $var width: invalid digit
 - **messages**: the first stderr line of each failure in the example, plus the caret line. A failure usually means the path is missing from an I/O error.
 - **stdin**: the binary, fed a fixture on stdin with `-`. A failure usually means stdin is read to a `String` before the header is parsed, or never read.
 - **broken_pipe**: the binary lists a generated dump with 100 000 changes, the test reads one line and closes the pipe, and the process must exit 0 with an empty stderr. A failure usually means `println!`, or an error message on `BrokenPipe`.
-- **help**: `waves --help` exits 0, and stdout starts with `usage: waves`.
+- **help**: the binary run with `--help` exits 0, and its stdout starts with `usage: waves`. A failure usually means `main` doesn't return `run`'s exit code.
 
 ## Run it by hand
 

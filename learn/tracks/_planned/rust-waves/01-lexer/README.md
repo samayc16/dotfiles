@@ -368,11 +368,15 @@ cargo run -q --example lex -- \
 surfer tests/data/verilator_counter.vcd
 ```
 
-Both fixtures come from `tests/data/counter.v`. This regenerates the Icarus one as `icarus.vcd` in the current directory:
+Both fixtures come from `tests/data/counter.v`, and these commands regenerate them in the current directory (Icarus first, then Verilator):
 
 ```sh
 iverilog -g2012 -o target/sim tests/data/counter.v
-vvp -n target/sim
+vvp -n target/sim       # icarus_counter.vcd
+verilator --binary --trace --timing \
+  --top-module tb -Mdir target/vl \
+  tests/data/counter.v
+target/vl/Vtb           # verilator_counter.vcd
 ```
 
 ## When it goes wrong

@@ -383,7 +383,11 @@ Real syntax trees to read. Once fetched, each repository lives under:
 ~/learn/projects/haskell/<name>/
 ```
 
-- **shellcheck**: `data Token = OuterToken Id (InnerToken Token)` wraps every node with an id that warnings point back to, the job your `Located` will do for statements. Count the constructors of `InnerToken`: that's all of shell syntax.
+- **shellcheck**: every node is wrapped with an id that warnings point back to, the job your `Located` will do for statements. Count the constructors of `InnerToken`: that's all of shell syntax.
+
+  ```haskell
+  data Token = OuterToken Id (InnerToken Token)
+  ```
 
   ```
   src/ShellCheck/AST.hs

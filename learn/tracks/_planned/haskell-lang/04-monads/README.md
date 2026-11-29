@@ -359,7 +359,11 @@ runProgram
    - `while c { body }` evaluates `c` before every iteration and runs the body's statements in order. A condition that isn't a bool fails with `TypeMismatch BoolType v`.
 7. **Error positions.** An error carries the position of the statement being executed. Inside a loop that's the inner statement, not the `while`; a bad loop condition reports the `while`. Evaluation errors from stage 2 are wrapped with that position.
 8. **runProgram.** `runProgram st prog` runs the statements in order from `st`. It returns the outcome and the final store, which includes everything done before an error.
-9. **The message.** `pretty (NotDeclared "y")` is `assignment to undeclared variable 'y' (declare it with var)`.
+9. **The message.** `pretty (NotDeclared "y")` is:
+
+   ```
+   assignment to undeclared variable 'y' (declare it with var)
+   ```
 
 Examples. The tree is reformatted to fit:
 
@@ -478,7 +482,14 @@ Real code to read. Once fetched, each repository lives under:
 ~/learn/projects/haskell/<name>/
 ```
 
-- **pandoc**: `PandocPure` wraps `ExceptT PandocError (StateT CommonState (State PureState))`. It's your `Interp`'s idea, failure on top of state, assembled from library parts and used to convert documents with no IO at all.
+- **pandoc**: `PandocPure` is your `Interp`'s idea, failure on top of state, assembled from library parts and used to convert documents with no IO at all:
+
+  ```haskell
+  newtype PandocPure a = PandocPure
+    { unPandocPure ::
+        ExceptT PandocError
+          (StateT CommonState (State PureState)) a }
+  ```
 
   ```
   src/Text/Pandoc/Class/PandocPure.hs
