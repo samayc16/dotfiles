@@ -164,22 +164,27 @@ jobs:
     steps:
       - name: What the checkout itself needs (tar, gzip)
         if: matrix.mode == 'root'
+        # Distro mirrors fail now and then (a 403, a timeout): retry, and fail this step if they still do.
         run: |
-          if command -v apk >/dev/null; then apk add --no-cache tar gzip
-          elif command -v zypper >/dev/null; then zypper --non-interactive install tar gzip
+          retry() { for n in 1 2 3; do "$@" && return 0; echo "attempt $n of 3 failed: $*" >&2; sleep $((n * 20)); done; return 1; }
+          if command -v apk >/dev/null; then retry apk add --no-cache tar gzip
+          elif command -v zypper >/dev/null; then retry zypper --non-interactive install tar gzip
           fi
       - name: Minimal base for the no-root user (git, curl, compiler — no Python, no zsh, no sudo)
         if: matrix.mode == 'user'
         # No zsh: the installer must bring its own (zsh-bin, static). bash: every step is a bash
         # script. file: the verify step's linkage check. libstdc++: Claude Code on musl.
-        # findutils: Verilator's generated makefiles run xargs.
+        # findutils: Verilator's generated makefiles run xargs. Mirrors fail now and then (a 403, a
+        # timeout): retry, then fail here naming what's missing, not three steps later.
         run: |
-          if command -v apt-get >/dev/null; then apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates tar xz-utils gzip unzip make gcc g++ util-linux file >/dev/null
-          elif command -v dnf >/dev/null; then dnf install -y -q git tar xz gzip unzip make gcc gcc-c++ util-linux findutils file
-          elif command -v pacman >/dev/null; then pacman -Syu --noconfirm --needed git curl tar xz gzip unzip make gcc util-linux file
-          elif command -v zypper >/dev/null; then zypper --non-interactive install git curl tar xz gzip unzip make gcc gcc-c++ util-linux findutils file shadow
-          elif command -v apk >/dev/null; then apk add --no-cache bash git curl ca-certificates tar xz gzip unzip make gcc musl-dev file libgcc libstdc++
+          retry() { for n in 1 2 3; do "$@" && return 0; echo "attempt $n of 3 failed: $*" >&2; sleep $((n * 20)); done; return 1; }
+          if command -v apt-get >/dev/null; then retry sh -c 'apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates tar xz-utils gzip unzip make gcc g++ util-linux file >/dev/null'
+          elif command -v dnf >/dev/null; then retry dnf install -y -q git tar xz gzip unzip make gcc gcc-c++ util-linux findutils file
+          elif command -v pacman >/dev/null; then retry pacman -Syu --noconfirm --needed git curl tar xz gzip unzip make gcc util-linux file
+          elif command -v zypper >/dev/null; then retry zypper --non-interactive install git curl tar xz gzip unzip make gcc gcc-c++ util-linux findutils file shadow
+          elif command -v apk >/dev/null; then retry apk add --no-cache bash git curl ca-certificates tar xz gzip unzip make gcc musl-dev file libgcc libstdc++
           fi
+          for tool in git curl tar make gcc; do command -v "$tool" >/dev/null || { echo "::error::no $tool after installing the base packages"; exit 1; }; done
           if command -v useradd >/dev/null; then useradd -m -s /bin/bash tester; else adduser -D -s /bin/bash tester; fi
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
