@@ -1,0 +1,7 @@
+# Functions are values: they can be passed, returned and recurse.
+def fib n = if n < 2 then n else fib (n - 1) + fib (n - 2);
+def compose f g x = f (g x);
+var twice = \f x -> f (f x);
+print fib 20;
+print compose (\n -> n + 1) (\n -> n * 2) 5;
+print twice (twice (\n -> n * 3)) 1

@@ -1,0 +1,38 @@
+{
+  "title": "Functions and laziness: closures, knot-tying and your own QuickCheck",
+  "difficulty": 5,
+  "xp": 150,
+  "concepts": [
+    "closures and lexical scope",
+    "currying in the interpreted language",
+    "knot-tying",
+    "infinite lists",
+    "hand-written Eq and Show",
+    "deriving newtype",
+    "random generators",
+    "greedy shrinking",
+    "property-based testing"
+  ],
+  "files": [
+    "src/Mini/Check.hs",
+    "src/Mini/Check/Expr.hs"
+  ],
+  "support": [
+    "mini.cabal",
+    "tests/Stage06Check.hs",
+    "tests/Stage06.hs",
+    "tests/fixtures/session06.in",
+    "tests/fixtures/session06.out",
+    "src/Mini/Check/Random.hs",
+    "src/Mini/Check/.ghci",
+    "examples/funcs.mini"
+  ],
+  "open": "src/Mini/Check.hs",
+  "check": "check.sh",
+  "hints": [
+    "Two halves that don't depend on each other: Mini.Check (its checks run on their own) and the language changes in Syntax, Eval, Pretty, Parser and Interp. Check/Expr.hs needs both.",
+    "Lam x b -> pure (VClosure env x b), and App evaluates both sides, then applies. LetRec builds env' with one self-referential let. In Mini.Check, every combinator is a small Gen built on word64 = Gen (state nextWord64); checkWith threads the seed through runGen and shrinks with filter (not . prop) (shr x).",
+    "Other data: README · Concepts' traffic light (red = Light \"red\" green) is the knot your LetRec ties, minimise there is your greedy shrinker, and newtype Counter a = Counter (State Int a) deriving newtype (…) is how Gen gets its instances.",
+    "LetRec f x body e -> let env' = Map.insert f (VClosure env' x body) env in eval env' e · chooseInteger (a, b) = (\\w -> lo + toInteger w `mod` (hi - lo + 1)) <$> word64 where lo = min a b; hi = max a b · genExpr = sized go, where go n | n <= 1 = leaf | otherwise = frequency [ … ], with children at n `div` 2."
+  ]
+}

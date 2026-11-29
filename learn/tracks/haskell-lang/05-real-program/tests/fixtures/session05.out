@@ -1,0 +1,14 @@
+mini> mini> 42
+mini> <repl>:1:5: expected expression, found '*'
+  1 + * 2
+      ^
+mini> 42
+examples/bad.mini:3:1: division by zero
+  var y = x / (x - 6);
+  ^
+mini> x = 6
+mini> <repl>:1:1: out of fuel after 100000 steps
+  while true { x := x }
+  ^
+mini> unknown command ':frob' (try :help)
+mini> 

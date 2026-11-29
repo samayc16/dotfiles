@@ -1,0 +1,5 @@
+# Never stops on its own: the step budget ends it.
+var i = 0;
+while true {
+  i := i + 1
+}

@@ -1,0 +1,7 @@
+mini> mini> 720
+mini> mini> 610
+mini> <function>
+mini> <repl>:1:1: cannot call 1: it is not a function
+  1 2
+  ^
+mini> 

@@ -1,0 +1,36 @@
+{
+  "title": "Pipelines: a lexer from small functions",
+  "difficulty": 2,
+  "xp": 60,
+  "concepts": [
+    "currying",
+    "partial application",
+    "sections",
+    "composition and point-free style",
+    "map, filter, zip, zipWith",
+    "foldr",
+    "foldl' and scanl",
+    "span and break",
+    "lazy streaming"
+  ],
+  "files": [
+    "src/Mini/Lexer.hs"
+  ],
+  "support": [
+    "mini.cabal",
+    "src/Mini/Token.hs",
+    "tests/Harness.hs",
+    "tests/Stage01.hs",
+    ".ghci",
+    "src/Mini/.ghci",
+    "tests/.ghci"
+  ],
+  "open": "src/Mini/Lexer.hs",
+  "check": "check.sh",
+  "hints": [
+    "README · Concepts: positions is one scanl over advance, stripComments is one foldr, and tokenize is plain recursion that uses span on the (Pos, Char) pairs.",
+    "advance has two equations: a newline, and anything else. tokenize looks at the first pair: skip a space; span (isDigit . snd) for a number; span (isIdentChar . snd) for a name; find (`isPrefixOf` text) symbols for a symbol; otherwise TBad. Recurse on what's left, and at [] give [Located end TEnd].",
+    "Other data: scanl (+) 0 [5, -3, 10] is [0,5,2,12]. foldr (\\c acc -> if c == '!' then acc else c : acc) \"\" \"a!b\" drops characters lazily. span (even . snd) [(1,2),(2,4),(3,5)] is ([(1,2),(2,4)],[(3,5)]).",
+    "positions = scanl advance (Pos 1 1) · stripComments = foldr step \"\" where step '#' rest = dropWhile (/= '\\n') rest; step c rest = c : rest · lexMini src = tokenize (last ps) (zip ps clean) where clean = stripComments src; ps = positions clean"
+  ]
+}

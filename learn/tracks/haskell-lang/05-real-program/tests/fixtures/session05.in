@@ -1,0 +1,7 @@
+var x = 2
+x * 21
+1 + * 2
+:load examples/bad.mini
+:env
+while true { x := x }
+:frob

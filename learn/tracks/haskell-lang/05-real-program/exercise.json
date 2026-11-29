@@ -1,0 +1,37 @@
+{
+  "title": "A real program: transformers and a REPL",
+  "difficulty": 4,
+  "xp": 120,
+  "concepts": [
+    "monad transformers",
+    "lift and liftIO",
+    "mtl classes",
+    "transformer stack order",
+    "ReaderT and local",
+    "pure core, IO shell",
+    "IO exceptions",
+    "Data.Map"
+  ],
+  "files": [
+    "src/Mini/Repl.hs"
+  ],
+  "support": [
+    "mini.cabal",
+    "tests/Stage05.hs",
+    "tests/fixtures/session05.in",
+    "tests/fixtures/session05.out",
+    "app/Main.hs",
+    "app/.ghci",
+    "examples/fact.mini",
+    "examples/bad.mini",
+    "examples/loop.mini"
+  ],
+  "open": "src/Mini/Repl.hs",
+  "check": "check.sh",
+  "hints": [
+    "Rewrite Interp first: replace the newtype with the type synonym and import get, gets, modify', throwError and asks from mtl. If exec went through small helpers, only they change. Then add Config and a step count, and only then write Repl.",
+    "Fuel is a tick before each statement and after each loop iteration: read maxSteps with asks and the count with gets, throw OutOfFuel when they're equal, else add one. In Repl, step matches on words line. Programs go through one function that parses, runs runProgramWith on the current store, puts the store back with clearOutput, and turns an error into report lines.",
+    "Other data: README · Concepts' KV shell is your REPL in miniature, running runState (command l) m inside StateT KV IO. local (+ 2) in the tree printer is how :load turns echo off: local (\\cfg -> cfg {echo = False}).",
+    "runProgramWith cfg st prog = runState (runExceptT (runReaderT (mapM_ exec prog) cfg)) st {steps = 0} · report lines are (name ++ \":\" ++ msg) : lines (excerpt src p), where msg is renderError e for a parse error and showPos p ++ \": \" ++ pretty err at run time."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "title": "Parsing: Functor, Applicative and Alternative from scratch",
+  "difficulty": 4,
+  "xp": 100,
+  "concepts": [
+    "Functor",
+    "Applicative",
+    "currying in f <$> p <*> q",
+    "<$, <*, *>",
+    "Alternative, many, some, optional",
+    "Semigroup",
+    "precedence climbing with chainl1",
+    "error positions and labels"
+  ],
+  "files": [
+    "src/Mini/Parser/Core.hs",
+    "src/Mini/Parser.hs"
+  ],
+  "support": [
+    "mini.cabal",
+    "tests/Stage03.hs",
+    "src/Mini/Parser/.ghci"
+  ],
+  "open": "src/Mini/Parser/Core.hs",
+  "check": "check.sh",
+  "hints": [
+    "Write the three instances first: every combinator is built from them. README rules 3 to 7 say exactly what happens to the input and to the hints.",
+    "Each grammar level is one line, such as orE = andE `chainl1` binOp [(\"||\", Or)]. The comparison level uses optional, so there's at most one comparison. chainl1 is foldl over many: foldl (\\acc (f, x) -> f acc x) <$> p <*> many ((,) <$> op <*> p).",
+    "Other data: the README's character parser P has the same <*>: run the function parser, then the argument parser on what's left. Version <$> number <* char '.' <*> … has the shape of Let <$ keyword \"let\" <*> identifier <* sym \"=\" <*> expr <* keyword \"in\" <*> expr.",
+    "Parser pf <*> Parser pa = Parser $ \\i -> case pf i of { Err e -> Err e; Ok f rest h1 -> case pa rest of { Ok a rest' h2 -> Ok (f a) rest' (h1 <> h2); Err e -> Err (maybe e (<> e) h1) } } · for <|>, on Err e1 run q on the same input and merge e1 into q's error or hint."
+  ]
+}

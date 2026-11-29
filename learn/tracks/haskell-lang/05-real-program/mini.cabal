@@ -1,0 +1,89 @@
+cabal-version: 3.0
+name:          mini
+version:       0.5.0.0
+synopsis:      Mini, a small language from tokens to a REPL
+build-type:    Simple
+
+-- Provided by learn and replaced at every stage: it lists the
+-- modules that exist so far. Don't edit it; learn check doesn't use it.
+
+common shared
+  default-language: GHC2024
+  ghc-options:      -Wall
+  build-depends:    base >=4.20 && <5, containers, mtl
+
+library
+  import:          shared
+  hs-source-dirs:  src
+  exposed-modules:
+    Mini.Token
+    Mini.Lexer
+    Mini.Syntax
+    Mini.Eval
+    Mini.Pretty
+    Mini.Parser.Core
+    Mini.Parser
+    Mini.State
+    Mini.Interp
+    Mini.Repl
+
+executable mini
+  import:         shared
+  hs-source-dirs: app
+  main-is:        Main.hs
+  build-depends:  mini
+
+test-suite stage01
+  import:         shared
+  type:           exitcode-stdio-1.0
+  hs-source-dirs: tests
+  main-is:        Stage01.hs
+  ghc-options:    -main-is Stage01
+  other-modules:  Harness
+  build-depends:  mini, directory, filepath, process
+
+test-suite stage02
+  import:         shared
+  type:           exitcode-stdio-1.0
+  hs-source-dirs: tests
+  main-is:        Stage02.hs
+  ghc-options:    -main-is Stage02
+  other-modules:  Harness
+  build-depends:  mini, directory, filepath, process
+
+test-suite stage03
+  import:         shared
+  type:           exitcode-stdio-1.0
+  hs-source-dirs: tests
+  main-is:        Stage03.hs
+  ghc-options:    -main-is Stage03
+  other-modules:  Harness
+  build-depends:  mini, directory, filepath, process
+
+test-suite stage04-state
+  import:         shared
+  type:           exitcode-stdio-1.0
+  hs-source-dirs: tests
+  main-is:        Stage04State.hs
+  ghc-options:    -main-is Stage04State
+  other-modules:  Harness
+  build-depends:  mini, directory, filepath, process
+
+test-suite stage04
+  import:         shared
+  type:           exitcode-stdio-1.0
+  hs-source-dirs: tests
+  main-is:        Stage04.hs
+  ghc-options:    -main-is Stage04
+  other-modules:  Harness
+  build-depends:  mini, directory, filepath, process
+
+test-suite stage05
+  import:         shared
+  type:           exitcode-stdio-1.0
+  hs-source-dirs: tests
+  main-is:        Stage05.hs
+  ghc-options:    -main-is Stage05
+  other-modules:  Harness
+  build-depends:  mini, directory, filepath, process
+  build-tool-depends: mini:mini

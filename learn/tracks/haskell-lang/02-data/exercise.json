@@ -1,0 +1,32 @@
+{
+  "title": "Data: a syntax tree, an evaluator and a pretty-printer",
+  "difficulty": 3,
+  "xp": 80,
+  "concepts": [
+    "algebraic data types",
+    "pattern matching",
+    "structural recursion",
+    "Maybe and Either for failure",
+    "records",
+    "type classes with default methods",
+    "deriving Eq, Show, Enum, Bounded",
+    "precedence-aware printing"
+  ],
+  "files": [
+    "src/Mini/Syntax.hs",
+    "src/Mini/Eval.hs",
+    "src/Mini/Pretty.hs"
+  ],
+  "support": [
+    "mini.cabal",
+    "tests/Stage02.hs"
+  ],
+  "open": "src/Mini/Syntax.hs",
+  "check": "check.sh",
+  "hints": [
+    "Start with Syntax.hs: type the declarations from README · Your task exactly, because the checks use those constructor names. Then write eval one constructor at a time, then prettyPrec.",
+    "eval: one case per constructor. Var uses Map.lookup. For Binary, handle And and Or first (they short-circuit), then evaluate both sides and dispatch on the operator. prettyPrec: work out the node's level, print the children at the levels in rules 9 to 11, and wrap the result in parentheses when its level is below p.",
+    "Other data: showTy in README · Concepts is the same trick for a right-associative operator: parens (p > 0) (showTy 1 a ++ \" -> \" ++ showTy 0 b). field's maybe (Left (NoSuchKey k)) Right (lookup k kvs) is Var's lookup.",
+    "Binary op a b -> let l = opLevel op; (lp, rp) = if l == 3 then (4, 4) else (l, l + 1) in parensIf (p > l) (prettyPrec lp a ++ \" \" ++ opSymbol op ++ \" \" ++ prettyPrec rp b) · Var x -> maybe (Left (UnboundVariable x)) Right (Map.lookup x env)"
+  ]
+}

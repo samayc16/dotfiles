@@ -1,0 +1,8 @@
+# Factorial with a loop. :load examples/fact.mini
+var n = 10;
+var acc = 1;
+while n > 0 {
+  acc := acc * n;
+  n := n - 1
+}
+print acc

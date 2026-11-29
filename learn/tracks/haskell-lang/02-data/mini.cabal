@@ -1,0 +1,41 @@
+cabal-version: 3.0
+name:          mini
+version:       0.2.0.0
+synopsis:      Mini, a small language from tokens to a REPL
+build-type:    Simple
+
+-- Provided by learn and replaced at every stage: it lists the
+-- modules that exist so far. Don't edit it; learn check doesn't use it.
+
+common shared
+  default-language: GHC2024
+  ghc-options:      -Wall
+  build-depends:    base >=4.20 && <5, containers, mtl
+
+library
+  import:          shared
+  hs-source-dirs:  src
+  exposed-modules:
+    Mini.Token
+    Mini.Lexer
+    Mini.Syntax
+    Mini.Eval
+    Mini.Pretty
+
+test-suite stage01
+  import:         shared
+  type:           exitcode-stdio-1.0
+  hs-source-dirs: tests
+  main-is:        Stage01.hs
+  ghc-options:    -main-is Stage01
+  other-modules:  Harness
+  build-depends:  mini, directory, filepath, process
+
+test-suite stage02
+  import:         shared
+  type:           exitcode-stdio-1.0
+  hs-source-dirs: tests
+  main-is:        Stage02.hs
+  ghc-options:    -main-is Stage02
+  other-modules:  Harness
+  build-depends:  mini, directory, filepath, process
