@@ -1,0 +1,33 @@
+{
+  "title": "Verilate and drive the FIFO",
+  "difficulty": 3,
+  "xp": 60,
+  "concepts": [
+    "VerilatedContext",
+    "std::unique_ptr ownership",
+    "member destruction order",
+    "eval loop and clocking",
+    "FST/VCD tracing",
+    "$finish and fatalOnError",
+    "CMake verilate()"
+  ],
+  "files": [
+    "include/vtb/sim.hpp",
+    "rtl/fifo.sv",
+    "tb/fifo_tb.cpp"
+  ],
+  "support": [
+    "tests/rtl/counter.sv",
+    "tests/rtl/fifo_bug_overflow.sv",
+    "tests/stage2/CMakeLists.txt",
+    "tests/stage2/sim_test.cpp"
+  ],
+  "open": "include/vtb/sim.hpp",
+  "check": "check.sh",
+  "hints": [
+    "The worked example's main() does every step Sim needs, in order: context, commandArgs, traceEverOn, model, trace, eval loop, final. Rules 1 to 6 put them into the class; s2.sim_timing reads the waveform you write.",
+    "Constructor: commandArgs, fatalOnError(false), traceEverOn, make the model, then open the trace if asked (#ifdef VTB_TRACE_CLASS, else throw). tick(): timeInc(1), eval, dump; timeInc(half-1), clk=1, eval, dump; timeInc(half), clk=0, eval, dump. settle() is only eval().",
+    "On the counter from the tests: `sim->en = 1; for (int i = 0; i < 3; ++i) sim.tick();` must leave time() == 30 and count == 3. reset(n) is `rst_n = 0; settle(); n ticks; rst_n = 1; settle();`. run() loops `while (done < max && !finished()) { tick(); ++done; }`.",
+    "Near-answer: `finished()` is `ctx_->gotFinish()`, `failed()` is `ctx_->gotError()`, the destructor is `~Sim() { dut_->final(); }`, copy and move are `= delete`. plusarg: for each argv[i] (i from 1) that starts with '+' followed by name, return the rest. In fifo_tb, after each cycle compare count/full/empty/dout and print `cycle {}: {}: got {}, expected {}`."
+  ]
+}

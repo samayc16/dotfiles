@@ -1,7 +1,16 @@
 # Writing a project track
 
-A project track is one program grown over several stages (see `tracks/_planned/README.md` for
-why, and the stage README template). This is the contract between a track and `learn`.
+Koans teach one feature at a time and Exercism gives classic problems. A project track is the
+third kind: one real program grown over five or six stages, in the domain the language is used
+for, so each idea arrives when the program needs it. The built ones:
+
+| track | builds |
+|---|---|
+| [cpp-verilator](tracks/cpp-verilator/PLAN.md) | a Verilator testbench in modern C++ |
+| [rust-waves](tracks/rust-waves/PLAN.md) | a waveform query tool |
+| [haskell-lang](tracks/haskell-lang/PLAN.md) | a small language, parser to REPL |
+
+This is the contract between a track and `learn`, then how to write a stage README.
 
 ## Layout
 
@@ -11,7 +20,7 @@ tracks/<slug>/
   _lib/               shared check script and helpers (optional)
   01-<stage>/
     exercise.json
-    README.md         the stage README (9 sections, narrow pane)
+    README.md         the stage README (below)
     check.sh          runs the checks of stages 1..N
     <starter files>   at their paths in the project, e.g.
                       01-model/include/vtb/fifo_model.hpp
@@ -113,3 +122,40 @@ points both `verify.py` and `learn` at a tracks folder other than `learn/tracks`
 
 Everything builds offline from what `install.sh` (and `learn/fetch.sh`) install. Versions the
 checks need are stated in `PLAN.md`; `check.sh` checks them and says what to install.
+
+## The stage README
+
+Every stage README has these sections, in this order. They answer three questions the koan READMEs
+leave open: what is this for, what exactly do I write, and where do I go next.
+
+1. **Title and one-line outcome**: `# Stage N · <title>`, then what works at the end of the stage.
+2. **Where this shows up for real**: the problem in real verification or tooling work, why the
+   design is what it is, and what goes wrong without it. Prose, not bullets.
+3. **What you'll learn**: the concepts, each with one line on why it matters.
+4. **Concepts, worked through**: each new concept explained in prose with a small complete example
+   on *different* code than the task (it compiles and runs as shown), and its gotchas. A table only
+   as a summary after the prose.
+5. **Your task**: the files you edit and the ones you don't; the exact interface (signatures,
+   ports, module names) in a code block; the behaviour as numbered rules with edge cases; one
+   concrete example (input and output, or a cycle-by-cycle trace).
+6. **What the checks test**: a list, one bullet per check (`- **name**: what it verifies. A
+   failure usually means …`). Notes that the earlier stages' checks run too.
+7. **Run it by hand**: the build and run commands without `learn`, and how to look at the result
+   (a waveform in a viewer, the binary's output, a REPL).
+8. **When it goes wrong**: the failure modes this stage tends to hit, and the nvim keys that find
+   them (`K`, `grd`, `]d`, `<leader>db`).
+9. **Go deeper**: exact offline doc pages (paths under `~/learn/docs`, `learn docs <lang>`), files in
+   real code to read (fetched under `~/learn/projects`) with what to look for, and two or three
+   unchecked stretch goals.
+
+### Written for a narrow pane
+
+The README opens beside the code, so it is often a third or a quarter of the screen, and a sixth
+with Claude open too: write for 60 columns, readable at 40. Prose soft-wraps; nothing else does.
+
+- **Tables only for short lookups**: two columns, every row under 60 characters (a key and a few
+  words). Anything with a sentence in it is a list instead: `- **term**: explanation`.
+- **Code blocks under 60 columns**: break long signatures, commands and paths across lines.
+- **Short paragraphs**, one idea each, no hard wrapping. Long paths and commands go on their own
+  line in a code block, never inside a sentence or a table cell.
+- **Short headings**: under 40 characters.

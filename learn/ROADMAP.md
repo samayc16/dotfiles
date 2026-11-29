@@ -26,6 +26,8 @@ Replay any time to improve. XP = stars × exercise XP; levels at 25·N² XP; a d
    with a proper introduction in the README.
 3. **Exercism practice exercises**: classic problems with real test suites, ordered by difficulty.
 4. **Reading quests** (`learn/projects/<lang>.md`): real code navigated with your LSP.
+5. **Build projects** (`cpp-verilator`, `rust-waves`, `haskell-lang`): one real program grown over six stages,
+   each stage's checks plus every earlier stage's. Stuck: `learn catchup` (`<leader>lC`) takes the reference.
 
 The nvim keys that matter at every step:
 
@@ -65,6 +67,9 @@ Target is **C++26** (`-std=c++26`, Apple clang 21 + libc++). Think "C with owner
 
 Not available in this libc++ yet: `<generator>`, `views::enumerate/chunk/slide/stride`. The koans avoid them.
 
+Then build: `learn next cpp-verilator`: a Verilator testbench in modern C++, from a templated FIFO model to
+DPI-C both ways and a fixed-point systolic array.
+
 ## Rust: start here
 
 **Rust 2024 edition**, std only, so it all works offline. From C/C++, think "RAII and move-by-default, with a
@@ -80,6 +85,9 @@ compiler that proves there are no dangling references or data races".
 3. Docs: `learn docs rust`: The Book, the standard library and Rust by Example, installed by rustup (`rust-docs`).
 4. In nvim: `K` on anything, `<leader>ce` explains an error code, `<leader>th` shows inferred types and elided
    lifetimes, `<leader>rn` runs a single test.
+
+Then build: `learn next rust-waves`: a waveform query tool from scratch, from a zero-copy lexer to a parallel
+loader for gigabyte dumps.
 
 ## Swift: start here
 
@@ -116,6 +124,9 @@ compiler that proves there are no dangling references or data races".
 1. Read chapters 1–3 of *Learn You a Haskell*: `learn docs haskell` (Markdown, renders in nvim).
 2. `learn next haskell-koans`: 24 koans at the Lambda Monastery, from expressions to a parser and a bank.
 3. Keep `learn docs haskell` → *GHC base library* open for `Prelude`, `Data.List`, `Data.Maybe`.
+
+Then build: `learn next haskell-lang`: a small programming language from tokens to a REPL, where currying,
+parser combinators, monads and laziness each arrive when the language needs them.
 
 ## Shell (grep, rg, sed, awk): start here
 

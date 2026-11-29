@@ -1,0 +1,37 @@
+{
+  "title": "A golden model",
+  "difficulty": 3,
+  "xp": 50,
+  "concepts": [
+    "class templates",
+    "non-type template parameters",
+    "concepts",
+    "static_assert",
+    "std::array ring buffer",
+    "std::optional",
+    "constexpr tests"
+  ],
+  "files": [
+    "CMakeLists.txt",
+    "include/vtb/fifo_model.hpp"
+  ],
+  "support": [
+    "tests/CMakeLists.txt",
+    "tests/check.hpp",
+    "tests/expect.sh",
+    "tests/stage1/CMakeLists.txt",
+    "tests/stage1/fail_depth0.cpp",
+    "tests/stage1/model_cases.hpp",
+    "tests/stage1/model_constexpr.cpp",
+    "tests/stage1/model_diff.cpp",
+    "tests/stage1/model_static.cpp"
+  ],
+  "open": "include/vtb/fifo_model.hpp",
+  "check": "check.sh",
+  "hints": [
+    "The README's rules 5 and 6 and the trace table say exactly what step() does; the delay-line example in \"Concepts, worked through\" has the storage pattern (std::array plus an index, % to wrap).",
+    "Keep head (index of the oldest entry) and count. push writes at (head + count) % Depth; pop reads at head and advances it. full() is count == Depth. In step(), compute pushed and popped from full()/empty() first, then do the pop, then the push.",
+    "Same shape on a counter: `const bool inc = up && !at_max(), dec = down && !at_min(); if (dec) --n; if (inc) ++n;`. Deciding both before changing anything is what makes it one clock edge.",
+    "Near-answer: `concept FifoElement = std::semiregular<T> && std::equality_comparable<T>;` · `static_assert(Depth >= 1, \"...\");` · `const Step s{push && !full(), pop && !empty()}; if (s.popped) (void)this->pop(); if (s.pushed) (void)this->push(din); return s;` (name the parameters so they don't hide the members)."
+  ]
+}

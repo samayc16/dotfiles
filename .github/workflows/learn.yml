@@ -109,3 +109,18 @@ jobs:
         run: rustup toolchain install stable --profile minimal && rustup default stable
       - name: Every stage's starter fails, every reference passes
         run: LEARN_HOME="$RUNNER_TEMP/learn" python learn/tracks/_tools/verify.py rust-waves --require
+
+  cpp-verilator:
+    # macOS: Homebrew's Verilator (5.036+) and Apple clang's libc++ (<mdspan>, <print>). Ubuntu
+    # ships Verilator 5.020 and a libstdc++ without them.
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Toolchain
+        run: brew install verilator cmake lz4 && verilator --version && c++ --version
+      - name: Every stage's starter fails, every reference passes
+        run: LEARN_HOME="$RUNNER_TEMP/learn" python learn/tracks/_tools/verify.py cpp-verilator --require

@@ -1,0 +1,51 @@
+# Stage 6: Fixed, matmul, port fields, and your systolic_tb against the array and two mutants.
+vtb_exe(s6_fixed_static SOURCES fixed_static.cpp ASAN)
+vtb_test(s6.fixed_static STAGE 6 COMMAND s6_fixed_static)
+vtb_exe(s6_fixed_constexpr SOURCES fixed_constexpr.cpp)
+vtb_test(s6.fixed_constexpr STAGE 6 COMMAND s6_fixed_constexpr)
+vtb_compile_fail(s6.fixed_fail STAGE 6 SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/fail_fixed0.cpp
+                 GREP "static assert(ion)? failed")
+vtb_exe(s6_fixed_more SOURCES fixed_more.cpp ASAN)
+vtb_test(s6.fixed_exhaustive STAGE 6 COMMAND s6_fixed_more exhaustive)
+vtb_test(s6.fixed_format STAGE 6 COMMAND s6_fixed_more format)
+vtb_exe(s6_matmul SOURCES matmul_test.cpp ASAN)
+vtb_test(s6.matmul STAGE 6 COMMAND s6_matmul)
+vtb_exe(s6_ports SOURCES ports_test.cpp ASAN)
+target_include_directories(s6_ports SYSTEM PRIVATE ${VERILATOR_ROOT}/include ${VERILATOR_ROOT}/include/vltstd)
+target_compile_options(s6_ports PRIVATE ${VTB_NO_VARARGS_WARNING})
+vtb_test(s6.ports STAGE 6 COMMAND s6_ports)
+
+# vtb_systolic_tb(<target> N <n> THREADS <t> [PE <file>] [TOP <file>] [TSAN])
+set(sys_dir ${VTB_WS}/rtl/systolic)
+function(vtb_systolic_tb target)
+  cmake_parse_arguments(Y "TSAN" "N;THREADS;PE;TOP" "" ${ARGN})
+  if(NOT Y_PE)
+    set(Y_PE ${sys_dir}/pe.sv)
+  endif()
+  if(NOT Y_TOP)
+    set(Y_TOP ${sys_dir}/systolic.sv)
+  endif()
+  set(san)
+  if(Y_TSAN)
+    set(san TSAN)
+  endif()
+  vtb_exe(${target} SOURCES ${VTB_WS}/tb/systolic_tb.cpp ${san})
+  target_compile_definitions(${target} PRIVATE VTB_N=${Y_N})
+  vtb_verilate(${target} SOURCES ${Y_TOP} ${Y_PE} TOP systolic PREFIX Vsystolic THREADS ${Y_THREADS}
+               ${san} ARGS -GN=${Y_N} -Wno-DECLFILENAME)
+endfunction()
+
+vtb_systolic_tb(s6_systolic_n4 N 4 THREADS 1)
+vtb_expect(s6.systolic_pass_n4 STAGE 6 --grep "^N=4 .* mismatches=0 " -- $<TARGET_FILE:s6_systolic_n4>)
+vtb_systolic_tb(s6_systolic_n8 N 8 THREADS 2)
+vtb_expect(s6.systolic_pass_n8 STAGE 6 --grep "^N=8 threads=2 .* mismatches=0 "
+           -- $<TARGET_FILE:s6_systolic_n8> +matrices=100)
+vtb_systolic_tb(s6_systolic_wrap N 4 THREADS 1 PE ${VTB_TESTS}/systolic/pe_bug_wrap.sv)
+vtb_expect(s6.systolic_mutant_wrap STAGE 6 --exit 1 --grep "c\\[[0-9]+\\]\\[[0-9]+\\]: dut="
+           -- $<TARGET_FILE:s6_systolic_wrap>)
+vtb_systolic_tb(s6_systolic_skew N 4 THREADS 1 TOP ${VTB_TESTS}/systolic/systolic_bug_skew.sv)
+vtb_expect(s6.systolic_mutant_skew STAGE 6 --exit 1 --grep "c\\[[0-9]+\\]\\[[0-9]+\\]: dut="
+           -- $<TARGET_FILE:s6_systolic_skew>)
+vtb_systolic_tb(s6_systolic_tsan N 4 THREADS 1 TSAN)
+vtb_expect(s6.systolic_tsan STAGE 6 --grep "^N=4 .* jobs=4 .* mismatches=0 " --no-grep "ThreadSanitizer"
+           -- $<TARGET_FILE:s6_systolic_tsan> +jobs=4 +matrices=40)

@@ -1,0 +1,35 @@
+{
+  "title": "Scoreboard and mutants",
+  "difficulty": 4,
+  "xp": 70,
+  "concepts": [
+    "customization points and ADL",
+    "requires-expressions",
+    "class template argument deduction",
+    "std::formatter and std::formattable",
+    "custom operator==",
+    "mutation testing"
+  ],
+  "files": [
+    "include/vtb/scoreboard.hpp",
+    "tb/fifo_view.hpp"
+  ],
+  "support": [
+    "tests/rtl/fifo_bug_count_both.sv",
+    "tests/rtl/fifo_bug_full_both.sv",
+    "tests/rtl/fifo_bug_late_dout.sv",
+    "tests/rtl/fifo_bug_underflow.sv",
+    "tests/rtl/fifo_bug_wrap.sv",
+    "tests/stage3/CMakeLists.txt",
+    "tests/stage3/fifo_view_test.cpp",
+    "tests/stage3/scoreboard_test.cpp"
+  ],
+  "open": "include/vtb/scoreboard.hpp",
+  "check": "check.sh",
+  "hints": [
+    "Read \"Customization points and ADL\" first: the scoreboard calls observe(t) unqualified, so each overload must live in the namespace of the type it observes. The worked example's compare() is check() without the bookkeeping.",
+    "Snapshot is `std::equality_comparable<S> && std::formattable<S, char>`; Observable is a requires-expression `{ observe(t) } -> Snapshot;`. check() counts, compares observe(model_) with observe(dut_), and pushes a Mismatch while first_.size() < keep_. In fifo_tb: set inputs, settle(), check(cycle), model.step(), tick().",
+    "The report's second line on other data: `const std::string head = std::format(\"  item {}: wanted\", id); out += std::format(\"{} {}\\n{:>{}} {}\\n\", head, a, \"got\", head.size(), b);` right-aligns `got` under the end of `wanted`.",
+    "Near-answer: move `observe(const FifoModel&)` into `namespace vtb { ... }`. FifoView's == is `full == o.full && empty == o.empty && count == o.count && (empty || dout == o.dout)`. The formatter: `std::format_to(ctx.out(), \"{{count={} full={:d} empty={:d} dout={}}}\", ...)` with dout `--` when empty, else `std::format(\"{:#04x}\", v.dout)`."
+  ]
+}

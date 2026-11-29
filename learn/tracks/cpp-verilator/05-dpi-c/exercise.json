@@ -1,0 +1,33 @@
+{
+  "title": "DPI-C, both ways",
+  "difficulty": 5,
+  "xp": 90,
+  "concepts": [
+    "extern \"C\" and the C ABI",
+    "DPI type mapping",
+    "chandle lifetimes",
+    "open arrays",
+    "export, context and svScope",
+    "RAII ScopeGuard",
+    "std::variant dispatch",
+    "exceptions at a C boundary"
+  ],
+  "files": [
+    "include/vtb/dpi.hpp",
+    "tb/dpi/fifo_dpi.cpp"
+  ],
+  "support": [
+    "tests/dpi/tb_dpi.sv",
+    "tests/dpi/tb_dpi_misuse.sv",
+    "tests/stage5/CMakeLists.txt",
+    "tests/stage5/dpi_test.cpp"
+  ],
+  "open": "tb/dpi/fifo_dpi.cpp",
+  "check": "check.sh",
+  "hints": [
+    "The CRC example in \"Concepts, worked through\" is the whole pattern in miniature: release() into a chandle, adopt it back with unique_ptr, walk an open array from svLeft to svRight, ScopeGuard before calling an export from a non-context import. The prototypes in the generated Vtb_dpi__Dpi.h (`grD` on a function name jumps there) are your signatures.",
+    "Keep `std::unordered_set<Instance*>` of live handles, where Instance holds a `std::variant<Fifo<std::uint32_t, 2>, ..., Fifo<std::uint32_t, 16>>` and the svScope saved in fifo_model_new. Every function looks its handle up first; std::visit runs the call on whichever Fifo is inside.",
+    "The run-time to compile-time step on other data: the make_delay() example walks `std::variant_alternative_t<I, V>` with `if constexpr (I == std::variant_size_v<V>)` as the end. Swap Delay for Fifo and `latency` for `depth`.",
+    "Near-answer: wrap each body in a noexcept helper `template <class R, class F> R guarded(const char* fn, R failure, F&& body) noexcept { try { return body(); } catch (const std::exception& e) { tb_error(...); } return failure; }`. known(): `mask = width >= 32 ? ~0u : (1u << width) - 1; if (v->bval & mask) return std::unexpected(std::format(\"X/Z in bits {:#x}\", v->bval & mask)); return v->aval & mask;`."
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Random to coverage closure",
+  "difficulty": 4,
+  "xp": 80,
+  "concepts": [
+    "<random> engines vs distributions",
+    "reproducible seeds",
+    "constraints as lambdas",
+    "fold expressions",
+    "std::expected",
+    "Generator concept",
+    "std::function",
+    "functional coverage and crosses"
+  ],
+  "files": [
+    "include/vtb/coverage.hpp",
+    "include/vtb/random.hpp",
+    "tb/fifo_stimulus.hpp"
+  ],
+  "support": [
+    "tests/rtl/fifo_bug_both_at_one.sv",
+    "tests/stage4/CMakeLists.txt",
+    "tests/stage4/closes.sh",
+    "tests/stage4/coverage_test.cpp",
+    "tests/stage4/mutant_seeds.sh",
+    "tests/stage4/random_test.cpp",
+    "tests/stage4/reproducible.sh"
+  ],
+  "open": "include/vtb/random.hpp",
+  "check": "check.sh",
+  "hints": [
+    "Rules 1 to 3 are the spec for random.hpp and coverage.hpp; the burst example has randomize() with a fold over the constraints and the Generator concept almost as you need them (draw takes an Rng& here).",
+    "uniform: throw when lo > hi, return bits() for the full range, else lo + bits() % (hi - lo + 1). randomize_with: loop max_draws times, `T t = draw(rng); if ((cs(t) && ...)) return t;`, then std::unexpected. Coverage: sample() bumps every bin whose predicate holds; closed() is all_of(hits >= at_least).",
+    "The cross on other data: `for (int lane = 0; lane < 4; ++lane) cov.bin(std::format(\"lane={} read\", lane), [lane](const S& s) { return s.lane == lane && s.read; });` captures the loop variable by value, one lambda per bin.",
+    "Near-answer for fifo_tb: seed from `vtb::plusarg(argc, argv, \"seed=\")` (std::from_chars, base 16 after a 0x); phases like `Mix{80,20}, {20,80}, {50,50}, {100,100}` switched every 200 cycles; each cycle `auto in = vtb::randomize_with<FifoIn>(rng, [&](vtb::Rng& r) { return gen.next(r); }, [](const FifoIn& t) { return t.din != 0; });` then drive, settle, check, `cov.sample({model.size(), in->push, in->pop})`, step, tick, hash."
+  ]
+}

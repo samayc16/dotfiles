@@ -1,0 +1,43 @@
+{
+  "title": "Scale: a systolic array",
+  "difficulty": 5,
+  "xp": 100,
+  "concepts": [
+    "arithmetic on template parameters",
+    "std::conditional_t",
+    "saturation and rounding",
+    "hidden friends and operator<=>",
+    "std::mdspan and layouts",
+    "Verilator wide ports (VlWide)",
+    "std::jthread",
+    "--threads and verilator_gantt"
+  ],
+  "files": [
+    "include/vtb/fixed.hpp",
+    "include/vtb/matmul.hpp",
+    "tb/ports.hpp",
+    "tb/systolic_tb.cpp"
+  ],
+  "support": [
+    "rtl/systolic/pe.sv",
+    "rtl/systolic/systolic.sv",
+    "tests/stage6/CMakeLists.txt",
+    "tests/stage6/fail_fixed0.cpp",
+    "tests/stage6/fixed_cases.hpp",
+    "tests/stage6/fixed_constexpr.cpp",
+    "tests/stage6/fixed_more.cpp",
+    "tests/stage6/fixed_static.cpp",
+    "tests/stage6/matmul_test.cpp",
+    "tests/stage6/ports_test.cpp",
+    "tests/systolic/pe_bug_wrap.sv",
+    "tests/systolic/systolic_bug_skew.sv"
+  ],
+  "open": "include/vtb/fixed.hpp",
+  "check": "check.sh",
+  "hints": [
+    "The UInt example is Fixed without the binary point: conditional_t storage, hidden friend operators, a product type computed from the template arguments, defaulted <=>. The mdspan example's matvec() is matmul() with one loop fewer.",
+    "Saturate in std::int64_t: `from_raw(r)` clamps r to [raw_min, raw_max]; + and - add raws in int64 and call from_raw. from_double scales by 2^FracBits, adds ±0.5 and truncates. fixed_cast multiplies by 2^(F2-F) or shifts right by F-F2 (>> on a negative value rounds toward minus infinity), then from_raw.",
+    "The wide-port field on other data: bit i of a VlWide is `(w[i / 32] >> (i % 32)) & 1`; loop over the field's bits, and use `if constexpr (std::unsigned_integral<Port>)` for the integer ports. sign_extend is `static_cast<std::int64_t>(v << (64 - w)) >> (64 - w)`.",
+    "Near-answer for systolic_tb: per job `vtb::Sim<Vsystolic> sim{opt}; vtb::Rng rng{seed + j};` on `std::vector<std::jthread>`, results in a vector sized before the threads start. Per matrix: matmul() into C, `clear` one tick, K beats of `put_field(sim->a_col, i, 8, A[i, k].raw())` and `put_field(sim->b_row, j, 8, B[k, j].raw())` with in_last on the last, tick until out_valid, then compare `sign_extend(get_field(sim->c, i * N + j, 16), 16)` with `C[i, j].raw()`."
+  ]
+}
