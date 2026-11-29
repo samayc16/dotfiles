@@ -28,6 +28,10 @@ from learnlib import cli, docs, exercism, progress, tracks, workspace  # noqa: E
 REPO = Path(__file__).resolve().parents[2]
 LEARN_BIN = REPO / "bin" / "learn"
 ANSI_FREE_ENV = {"NO_COLOR": "1"}
+# A three-stage project track that needs only bash: 01-add and 02-mul add a file each, 03-sub
+# only extends lib/calc.sh. Tests copy it, so they may break their copy freely.
+PROJECT_FIXTURE = Path(__file__).resolve().parent / "fixtures" / "mini-project"
+PROJECT = "mini"
 
 # check.sh for synthetic exercises: the learner "solves" it by writing `pass` into answer.txt.
 # `toolchain` simulates a missing compiler (the 127 convention every checker follows).
@@ -131,6 +135,50 @@ class IsolatedHome(unittest.TestCase):
         (self.start(slug) / "answer.txt").write_text("pass\n")
         code, out = self.learn("check", cwd=self.ws(slug))
         self.assertEqual(code, 0, out)
+
+
+def copy_project(tracks_dir: Path) -> Path:
+    """The fixture project track, copied to tracks_dir/mini."""
+    dest = tracks_dir / PROJECT
+    shutil.copytree(str(PROJECT_FIXTURE), str(dest))
+    return dest
+
+
+def copy_tree(src: Path, dst: Path) -> None:
+    """Copy every file under src to the same path under dst (what verify.py does with solution/)."""
+    for path in sorted(src.rglob("*")):
+        if path.is_file():
+            target = dst / path.relative_to(src)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(str(path), str(target))
+
+
+class ProjectHome(IsolatedHome):
+    """IsolatedHome plus the fixture project track `mini` beside the synthetic `demo` track."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.track_dir = copy_project(self.tracks_dir)
+        self.pws = self.home / "workspace" / PROJECT
+
+    def stage(self, slug: str) -> Path:
+        return self.track_dir / slug
+
+    def start_stage(self, slug: str, force: bool = True) -> dict:
+        code, out = self.learn("start", f"{PROJECT}/{slug}", "--print", *(["--force"] if force else []))
+        self.assertEqual(code, 0, out)
+        return last_json(out)
+
+    def take_reference(self, slug: str) -> None:
+        copy_tree(self.stage(slug) / "solution", self.pws)
+
+    def pass_stage(self, slug: str) -> str:
+        """Start the stage, copy in its reference, check it: the output of the passing check."""
+        self.start_stage(slug)
+        self.take_reference(slug)
+        code, out = self.learn("check", cwd=self.pws)
+        self.assertEqual(code, 0, out)
+        return out
 
 
 def run_main(args: Iterable[str]) -> Tuple[int, str]:

@@ -9,8 +9,9 @@ local -a commands=(
   'check:run the checks'
   'hint:reveal the next hint'
   'giveup:show the solution (caps at one star)'
+  'catchup:project tracks: back up your files and copy in the stage reference'
   'solution:reference solution (after passing)'
-  'reset:delete workspace and progress for an exercise'
+  'reset:delete workspace and progress (a project stage: progress only)'
   'status:machine-readable status (JSON)'
   'docs:offline reference docs'
 )
@@ -31,7 +32,9 @@ case $words[1] in
   list) _arguments '1:track:->track' '--all[include locked exercises]' ;;
   next|prev|previous) _arguments '1:track:->track' ;;
   start) _arguments '1:exercise:->exercise' '--force[open even if locked]' ;;
-  check|hint|giveup|reset) _arguments '1:exercise:->exercise' ;;
+  check|hint|giveup) _arguments '1:exercise:->exercise' ;;
+  catchup) _arguments '1:stage:->stage' ;;
+  reset) _arguments '1:exercise or project:->reset' ;;
   solution) _arguments '1:exercise:->exercise' '--paths[print file paths only]' ;;
   docs) items=(${(f)"$(learn _complete docs 2>/dev/null)"}); _describe -t docs 'docs' items; return ;;
 esac
@@ -39,4 +42,8 @@ esac
 case $state in
   track) _describe -t tracks 'track' tracks ;;
   exercise) items=(${(f)"$(learn _complete exercises 2>/dev/null)"}); _describe -t exercises 'exercise' items ;;
+  stage) items=(${(f)"$(learn _complete stages 2>/dev/null)"}); _describe -t stages 'project stage' items ;;
+  reset)
+    items=(${(f)"$(learn _complete projects 2>/dev/null)"}); _describe -t projects 'project track (all of it)' items
+    items=(${(f)"$(learn _complete exercises 2>/dev/null)"}); _describe -t exercises 'exercise' items ;;
 esac

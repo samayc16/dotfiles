@@ -352,13 +352,16 @@ Start here: `learn` for exercises, `:Dojo` for vim skills, `play` for everything
 | `learn prev [track]` | the exercise before the current one (`<leader>lp` in nvim) |
 | `learn list <track>` / `learn next` | exercises with ★ / next exercise where you left off (inside one: the next open one after it) |
 | `learn check` · `hint` · `solution` · `giveup` | run checks on the saved files · next hint (caps ★) · reference after passing |
+| `learn catchup [stage]` | project tracks: back up your files to `.learn/backup/`, copy in the stage's reference (caps ★), so the next stage starts from working code |
+| `learn reset <track>/<slug>` · `learn reset <project>` | replay an exercise (deletes it; a project stage: clears its score, keeps the code) · start a whole project over |
 | `learn docs <lang>` | offline docs (cppreference, Python, Haskell, Swift book, Verilator) |
 | `<leader>ll` / `<leader>ln` / `<leader>lp` | pick exercise / next / previous exercise (inside nvim) |
 | `<leader>lc` / `<leader>lh` | check in bottom panel / hint float |
 | `<leader>ls` `<leader>lr` `<leader>ld` `<leader>lD` | solution / README / dashboard / docs |
+| `<leader>lC` | catch up a project stage from its reference (asks first) |
 | `WAVES=1 learn check` | SystemVerilog: also dump `wave.vcd` → `surfer wave.vcd` |
 
-Tracks: `shell` (35 grep/rg/sed/awk levels, golf par for ★★★) · `python-koans` `c-koans` `cpp-koans` `swift-koans` `haskell-koans` · `systemverilog` (22, gates → UVM-style) · Exercism `python` `c` `cpp` `swift`.
+Tracks: `shell` (35 grep/rg/sed/awk levels, golf par for ★★★) · `python-koans` `c-koans` `cpp-koans` `swift-koans` `haskell-koans` · `systemverilog` (22, gates → UVM-style) · Exercism `python` `c` `cpp` `swift`. Project tracks grow one program over stages in one workspace (`~/learn/workspace/<track>/`): each check runs every stage so far, `learn list <track>` shows `stage N/M`.
 
 ### :Dojo (vim golf for motions and this config)
 | cmd | does |

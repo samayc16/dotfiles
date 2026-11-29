@@ -9,9 +9,10 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import Optional
 
 from . import docs as docs_mod
-from . import exercism, progress, scoring, ui, workspace
+from . import exercism, progress, project, scoring, ui, workspace
 from . import tracks as tracks_mod
 from .model import Exercise, Track
 
@@ -34,9 +35,18 @@ def _passed_count(track: Track, data: dict) -> int:
     return sum(1 for ex in track.exercises if progress.entry(data, ex.key)["passed"])
 
 
+def _done(entry: dict) -> bool:
+    """Passed, or given up (`learn giveup`, `learn catchup`): either way the learner moves on."""
+    return entry["passed"] or entry["gave_up"]
+
+
 def is_unlocked(track: Track, index: int, data: dict) -> bool:
     entry = progress.entry(data, track.exercises[index].key)
-    return entry["passed"] or entry["attempts"] > 0 or index < _passed_count(track, data) + FRONTIER
+    if entry["passed"] or entry["attempts"] > 0:
+        return True
+    if track.kind == "project":  # a stage builds on the one before it: it opens once that one is done
+        return index == 0 or _done(progress.entry(data, track.exercises[index - 1].key))
+    return index < _passed_count(track, data) + FRONTIER
 
 
 def _open_indexes(track: Track, data: dict) -> list[int]:
@@ -51,6 +61,8 @@ def _open_indexes(track: Track, data: dict) -> list[int]:
 def next_in_track(track: Track, data: dict) -> Exercise | None:
     """Where to resume a track: its first open exercise."""
     indexes = _open_indexes(track, data)
+    if track.kind == "project":  # a caught-up stage is behind you: resume at the first one still to do
+        indexes = [i for i in indexes if not progress.entry(data, track.exercises[i].key)["gave_up"]] or indexes
     return track.exercises[indexes[0]] if indexes else None
 
 
@@ -60,8 +72,35 @@ def next_after(track: Track, data: dict, slug: str) -> Exercise | None:
     current = track.index_of(slug)
     indexes = [i for i in _open_indexes(track, data) if i != current]
     later = [i for i in indexes if i > current]
+    if track.kind == "project":  # stages only go forward: `next` never reopens an earlier one
+        return track.exercises[later[0]] if later else None
     chosen = (later or indexes or [None])[0]
     return None if chosen is None else track.exercises[chosen]
+
+
+def _waiting_on(track: Track, current: Exercise, data: dict) -> str:
+    """Why `learn next` from an unpassed `current` has nowhere to go."""
+    if track.kind == "project" and current != track.exercises[-1] and not progress.entry(data, current.key)["gave_up"]:
+        n = project.stage_number(current)
+        return (
+            f"Stage {n} ({current.title}) comes first: pass it to unlock stage {n + 1}, "
+            "or `learn catchup` to take its reference and move on."
+        )
+    return f"{current.title} is the last one left in {track.name}: pass it to finish."
+
+
+def _current_stage(track: Track) -> Optional[Exercise]:
+    """The stage a project track's workspace is on (None for other tracks, or before it starts)."""
+    if track.kind != "project":
+        return None
+    slug = workspace.current_stage(track.slug)
+    return track.find(slug) if slug else None
+
+
+def _stage_label(track: Track) -> str:
+    total = project.stage_number(track.exercises[-1])
+    current = _current_stage(track)
+    return f"stage {project.stage_number(current)}/{total}" if current else f"{total} stages"
 
 
 def _nothing_to_open(message: str, as_json: bool) -> int:
@@ -101,6 +140,14 @@ def _launch_payload(exercise: Exercise, ws: Path) -> dict:
     }
 
 
+def _prepare(all_tracks: tuple[Track, ...], data: dict, exercise: Exercise) -> Path:
+    """workspace.prepare. A project stage records its starting point only once it is unlocked,
+    so a look ahead at a locked stage (the nvim picker opens those) doesn't fix it too early."""
+    track = tracks_mod.find_track(all_tracks, exercise.track)
+    unlocked = track is None or is_unlocked(track, track.index_of(exercise.slug), data)
+    return workspace.prepare(exercise, record_start=unlocked)
+
+
 def _exec_nvim(exercise: Exercise, ws: Path) -> None:
     nvim = shutil.which("nvim")
     if nvim is None:
@@ -136,9 +183,10 @@ def cmd_dashboard(all_tracks: tuple[Track, ...], data: dict) -> int:
         total = len(track.exercises)
         passed = _passed_count(track, data)
         got = sum(progress.entry(data, ex.key)["stars"] for ex in track.exercises)
+        stage = ui.dim(f"  {_stage_label(track)}") if track.kind == "project" else ""
         print(
             f" {ui.pad(track.name, 30)} {ui.bar(passed, total, 18)} {passed:>3}/{total:<4}"
-            f" {ui.paint('★', 'yellow')} {got}/{total * 3}"
+            f" {ui.paint('★', 'yellow')} {got}/{total * 3}{stage}"
         )
     print()
     last = data.get("last")
@@ -157,7 +205,8 @@ def cmd_dashboard(all_tracks: tuple[Track, ...], data: dict) -> int:
 def cmd_tracks(all_tracks: tuple[Track, ...], data: dict) -> int:
     for track in all_tracks:
         passed = _passed_count(track, data)
-        print(f" {ui.pad(ui.paint(track.slug, 'cyan', bold=True), 28)} {passed:>3}/{len(track.exercises):<4} {track.name}")
+        stage = ui.dim(f"  · project, {_stage_label(track)}") if track.kind == "project" else ""
+        print(f" {ui.pad(ui.paint(track.slug, 'cyan', bold=True), 28)} {passed:>3}/{len(track.exercises):<4} {track.name}{stage}")
         if track.description:
             print(ui.dim(f"     {track.description}"))
     return 0
@@ -168,8 +217,11 @@ def cmd_list(all_tracks: tuple[Track, ...], data: dict, slug: str, show_all: boo
     if track is None:
         ui.error(f"no track {slug!r}. Available: {', '.join(t.slug for t in all_tracks)}")
         return 2
-    print(ui.paint(f" {track.name}", "green", bold=True) + ui.dim(f"  ({track.slug})"))
+    is_project = track.kind == "project"
+    about = f"{track.slug} · project, {_stage_label(track)}" if is_project else track.slug
+    print(ui.paint(f" {track.name}", "green", bold=True) + ui.dim(f"  ({about})"))
     print(ui.rule(78))
+    current = _current_stage(track)
     hidden = 0
     for i, ex in enumerate(track.exercises):
         entry = progress.entry(data, ex.key)
@@ -180,9 +232,11 @@ def cmd_list(all_tracks: tuple[Track, ...], data: dict, slug: str, show_all: boo
         label, color = DIFFICULTY.get(ex.difficulty, ("?", "gray"))
         mark = ui.stars(entry["stars"]) if entry["passed"] else (ui.dim(" 🔒") + " " if not unlocked else ui.dim("···"))
         concepts = ui.dim(", ".join(ex.concepts[:3]))
-        print(f" {i + 1:>3}  {mark}  {ui.pad(ex.title, 34)} {ui.pad(ui.paint(label, color), 8)} {concepts}")
+        number = f"{ui.paint('▸', 'cyan')}{i + 1:>2}" if ex == current else f"{i + 1:>3}"
+        print(f" {number}  {mark}  {ui.pad(ex.title, 34)} {ui.pad(ui.paint(label, color), 8)} {concepts}")
     if hidden:
-        print(ui.dim(f"  … {hidden} more locked. Pass exercises to unlock, or `learn list {slug} --all`."))
+        how = "Pass (or `learn catchup`) a stage to open the next" if is_project else "Pass exercises to unlock"
+        print(ui.dim(f"  … {hidden} more locked. {how}, or `learn list {slug} --all`."))
     return 0
 
 
@@ -196,7 +250,7 @@ def cmd_start(all_tracks: tuple[Track, ...], data: dict, key: str, as_json: bool
     if track and not is_unlocked(track, index, data) and not force:
         ui.warn(f"{key} is locked. Pass earlier exercises first, or add --force.")
         return 3
-    ws = workspace.prepare(exercise)
+    ws = _prepare(all_tracks, data, exercise)
     if as_json:
         print(json.dumps(_launch_payload(exercise, ws)))
         return 0
@@ -219,7 +273,7 @@ def cmd_next(all_tracks: tuple[Track, ...], data: dict, slug: str | None, as_jso
             current = track.find(here.split("/", 1)[1])
             exercise = next_after(track, data, current.slug) if current else next_in_track(track, data)
             if exercise is None and current and not progress.entry(data, current.key)["passed"]:
-                return _nothing_to_open(f"{current.title} is the last one left in {track.name}: pass it to finish.", as_json)
+                return _nothing_to_open(_waiting_on(track, current, data), as_json)
         else:
             exercise = next_in_track(track, data)
         if exercise:
@@ -253,6 +307,9 @@ def _check_env(exercise: Exercise, ws: Path) -> dict[str, str]:
         "LEARN_WORKSPACE": str(ws),
         "LEARN_HOME": str(workspace.LEARN_HOME),
     }
+    if exercise.kind == "project":
+        env["LEARN_TRACK_DIR"] = str(exercise.extra["track_dir"])
+        env["LEARN_STAGE"] = str(project.stage_number(exercise))
     if not ui.color_enabled():  # piped (an assistant, a script) or NO_COLOR: checkers stay plain too
         env["NO_COLOR"] = "1"
         env.pop("LEARN_FORCE_COLOR", None)
@@ -288,7 +345,8 @@ def _celebrate(exercise: Exercise, before: dict, after: dict, old_xp: int, new_x
     capped = after["hints_used"] > 0 or after["gave_up"]
     if after["stars"] < 3 and (capped or not over_par):
         how = "without hints" if after["hints_used"] else "without giving up" if after["gave_up"] else "first try"
-        lines.append(f"for more stars: learn reset {exercise.key}, then pass {how}")
+        keeps = " (keeps your code)" if exercise.kind == "project" else ""
+        lines.append(f"for more stars: learn reset {exercise.key}{keeps}, then pass {how}")
     print(ui.banner(lines, "green"))
     old_level, new_level = scoring.level_for(old_xp), scoring.level_for(new_xp)
     if new_level > old_level:
@@ -299,15 +357,27 @@ def _join(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
-def _not_yet(exercise: Exercise, ws: Path, data: dict, before: dict, unsaved: list[str]) -> int:
+def _unwritten(exercise: Exercise, ws: Path) -> str:
+    """Why a failed check of code the learner hasn't written yet isn't an attempt ('' if they have)."""
+    if exercise.kind == "project":
+        if not project.unchanged_since_start(exercise, ws):
+            return ""
+        return f"nothing has changed since you started stage {project.stage_number(exercise)}: edit, save (:w) and check again"
     untouched = workspace.untouched_files(exercise, ws)
-    if unsaved or len(untouched) == len(exercise.files):
+    if len(untouched) != len(exercise.files):
+        return ""
+    verb = "is" if len(untouched) == 1 else "are"
+    return f"{_join(untouched)} {verb} unchanged from the starter: edit, save (:w) and check again"
+
+
+def _not_yet(exercise: Exercise, ws: Path, data: dict, before: dict, unsaved: list[str]) -> int:
+    unwritten = "" if unsaved else _unwritten(exercise, ws)
+    if unsaved or unwritten:
         # Checking text the learner hasn't written (or hasn't saved) isn't an attempt.
         why = (
             f"this checked the saved {_join(unsaved)}, not your unsaved edits. Save (:w) and check again"
             if unsaved
-            else f"{_join(untouched)} {'is' if len(untouched) == 1 else 'are'} unchanged from the starter: "
-            "edit, save (:w) and check again"
+            else unwritten
         )
         print(ui.paint("\n ✗ Not yet:", "red", bold=True), why + ui.dim(" (not counted as an attempt)."))
         return 1
@@ -324,7 +394,7 @@ def _not_yet(exercise: Exercise, ws: Path, data: dict, before: dict, unsaved: li
 
 def cmd_check(all_tracks: tuple[Track, ...], data: dict, key: str | None) -> int:
     exercise = _current_exercise(all_tracks, key)
-    ws = workspace.prepare(exercise)
+    ws = _prepare(all_tracks, data, exercise)
     unsaved = workspace.unsaved_files(exercise, ws)
     for name in unsaved:
         ui.warn(
@@ -383,6 +453,8 @@ def cmd_hint(all_tracks: tuple[Track, ...], data: dict, key: str | None) -> int:
 def _solution_files(exercise: Exercise) -> list[tuple[str, Path]]:
     if exercise.kind == "exercism":
         return exercism.reference_files(exercise)
+    if exercise.kind == "project":
+        return project.solution_files(exercise)
     sol = exercise.source_dir / "solution"
     return [(str(p.relative_to(sol)), p) for p in sorted(sol.rglob("*")) if p.is_file()] if sol.is_dir() else []
 
@@ -414,21 +486,94 @@ def cmd_giveup(all_tracks: tuple[Track, ...], data: dict, key: str | None) -> in
     return cmd_solution(all_tracks, progress.load(), exercise.key, paths_only=False)
 
 
+def cmd_catchup(all_tracks: tuple[Track, ...], data: dict, key: str | None) -> int:
+    """Give up a project stage and put its reference in the workspace, so the next stage starts
+    from working code. The learner's differing files are saved under .learn/backup/ first."""
+    exercise = _current_exercise(all_tracks, key)
+    if exercise.kind != "project":
+        ui.error(f"catchup is for project tracks. For {exercise.key}, `learn giveup` shows the solution.")
+        return 2
+    if not project.reference_files(exercise):
+        ui.error(f"{exercise.key} ships no solution/ to catch up from.")
+        return 1
+    track = tracks_mod.find_track(all_tracks, exercise.track)
+    was = track.find(workspace.current_stage(exercise.track) or "") if track else None
+    ws = _prepare(all_tracks, data, exercise)
+    backup, saved = project.catchup(exercise, ws)
+    entry = progress.entry(data, exercise.key)
+    progress.save(progress.with_entry(data, exercise.key, {**entry, "gave_up": True}))
+    n = project.stage_number(exercise)
+    total = project.stage_number(track.exercises[-1]) if track else n
+    if was is not None and project.stage_number(was) > n:
+        ui.warn(
+            f"The workspace was on stage {project.stage_number(was)} and is on stage {n} now: "
+            "`learn next` goes forward again. Later stages' edits to these files are in the backup."
+        )
+    ui.info(f"Caught up: stage {n}/{total} ({exercise.title}) is now the reference code.")
+    if backup:
+        ui.info(f"Your versions of {_join(saved)} are in {backup.relative_to(ws)}/")
+    else:
+        ui.info("Your files already matched it: nothing needed saving.")
+    then = f" Then `learn next` (<leader>ln) for stage {n + 1}." if n < total else ""
+    print(ui.dim(f"  The stage counts as given up (★ at most): `learn check` scores it.{then}"))
+    return 0
+
+
+def _confirm(question: str, assume_yes: bool) -> int:
+    """0 to go ahead; else the exit code for not doing it."""
+    if assume_yes:
+        return 0
+    if not sys.stdin.isatty():
+        ui.error("refusing to reset without --yes (non-interactive)")
+        return 2
+    return 0 if input(f"{question} [y/N] ").strip().lower() == "y" else 1
+
+
+def _reset_project(track: Track, data: dict, assume_yes: bool) -> int:
+    refused = _confirm(f"Delete the {track.slug} workspace (all your code for it) and every stage's progress?", assume_yes)
+    if refused:
+        return refused
+    removed = workspace.remove_track(track.slug)
+    cleared = data
+    for stage in track.exercises:
+        cleared = progress.without(cleared, stage.key)
+    progress.save(cleared)
+    ui.info(f"reset {track.slug}: every stage's progress cleared" + (", workspace deleted" if removed else ""))
+    return 0
+
+
 def cmd_reset(all_tracks: tuple[Track, ...], data: dict, key: str, assume_yes: bool) -> int:
+    """An exercise: its workspace and progress. A project stage: its progress only, since the
+    workspace holds every stage's code. A project track: its workspace and every stage's progress."""
+    track = tracks_mod.find_track(all_tracks, key)
+    if track is not None and track.kind == "project":
+        return _reset_project(track, data, assume_yes)
     exercise = tracks_mod.resolve(all_tracks, key)
     if exercise is None:
         ui.error(f"unknown exercise {key!r}")
         return 2
-    if not assume_yes:
-        if not sys.stdin.isatty():
-            ui.error("refusing to reset without --yes (non-interactive)")
-            return 2
-        if input(f"Delete workspace and progress for {key}? [y/N] ").strip().lower() != "y":
-            return 1
+    if exercise.kind == "project":
+        refused = _confirm(f"Clear the progress of {key}? (the project's code is kept)", assume_yes)
+        if refused:
+            return refused
+        progress.save(progress.without(data, exercise.key))
+        ui.info(
+            f"reset {key}: progress cleared, your code is kept (later stages build on it). "
+            f"`learn reset {exercise.track}` starts the whole project over."
+        )
+        return 0
+    refused = _confirm(f"Delete workspace and progress for {key}?", assume_yes)
+    if refused:
+        return refused
     removed = workspace.remove(exercise)
     progress.save(progress.without(data, exercise.key))
     ui.info(f"reset {key}" + (" (workspace deleted)" if removed else ""))
     return 0
+
+
+def _stage_of(track: Track) -> Optional[int]:
+    current = _current_stage(track)
+    return project.stage_number(current) if current else None
 
 
 def cmd_status_json(all_tracks: tuple[Track, ...], data: dict) -> int:
@@ -446,6 +591,8 @@ def cmd_status_json(all_tracks: tuple[Track, ...], data: dict) -> int:
                 "slug": t.slug,
                 "name": t.name,
                 "language": t.language,
+                "kind": t.kind,
+                "stage": _stage_of(t),
                 "total": len(t.exercises),
                 "passed": _passed_count(t, data),
                 "exercises": [
@@ -515,6 +662,10 @@ def cmd_complete(all_tracks, what: str) -> int:
         lines = [f"{t.slug}:{t.name}" for t in all_tracks]
     elif what == "exercises":
         lines = [f"{t.slug}/{ex.slug}:{ex.title}" for t in all_tracks for ex in t.exercises]
+    elif what == "stages":
+        lines = [f"{t.slug}/{ex.slug}:{ex.title}" for t in all_tracks if t.kind == "project" for ex in t.exercises]
+    elif what == "projects":
+        lines = [f"{t.slug}:{t.name}" for t in all_tracks if t.kind == "project"]
     else:
         lines = ["c", "cpp", "rust", "python", "haskell", "swift", "sv", "shell"]
     print("\n".join(lines))  # "value:description", as zsh _describe expects
@@ -551,18 +702,21 @@ def build_parser() -> argparse.ArgumentParser:
         ("check", "run the tests/check"),
         ("hint", "reveal the next hint"),
         ("giveup", "show the solution (caps at ★)"),
+        ("catchup", "project tracks: give up this stage and copy in its reference (yours is backed up)"),
     ):
         p = sub.add_parser(name, help=text)
         p.add_argument("key", nargs="?")
     p = sub.add_parser("solution", help="reference solution (after passing)")
     p.add_argument("key", nargs="?")
     p.add_argument("--paths", action="store_true", help="print file paths only")
-    p = sub.add_parser("reset", help="delete workspace + progress for an exercise")
-    p.add_argument("key")
+    p = sub.add_parser(
+        "reset", help="delete workspace + progress for an exercise; a project stage: progress only; a project track: all"
+    )
+    p.add_argument("key", help="track/slug, or a project track's slug")
     p.add_argument("--yes", action="store_true")
     sub.add_parser("status", help="machine-readable status (JSON)")
     p = sub.add_parser("_complete")  # for shell completion: plain lines, no colour
-    p.add_argument("what", choices=("tracks", "exercises", "docs"))
+    p.add_argument("what", choices=("tracks", "exercises", "stages", "projects", "docs"))
     p = sub.add_parser("docs", help="offline reference docs: c, cpp, rust, python, haskell, swift, sv, shell")
     p.add_argument("lang", nargs="?")
     p.add_argument("--json", dest="as_json", action="store_true", help="list entries as JSON (used by nvim)")
@@ -593,6 +747,7 @@ def main(argv: list[str] | None = None) -> int:
         "hint": lambda: cmd_hint(all_tracks, data, args.key),
         "solution": lambda: cmd_solution(all_tracks, data, args.key, args.paths),
         "giveup": lambda: cmd_giveup(all_tracks, data, args.key),
+        "catchup": lambda: cmd_catchup(all_tracks, data, args.key),
         "reset": lambda: cmd_reset(all_tracks, data, args.key, args.yes),
         "status": lambda: cmd_status_json(all_tracks, data),
         "_complete": lambda: cmd_complete(all_tracks, args.what),

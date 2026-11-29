@@ -6,16 +6,23 @@ inside it must FAIL on the untouched starter (with the harness actually running,
 crash), the reference solution is copied in, and `learn check` must PASS and record the
 pass in progress.json. Everything happens in a throwaway LEARN_HOME, never ~/learn.
 
+A project track (learn/PROJECT-TRACKS.md) is walked in order in its one workspace: start
+stage N on top of stage N-1's reference, the check must fail with a `✗ name` line from the
+checks, copy in stage N's solution/, the check (stages 1..N) must pass. Verifying one stage
+on its own starts it on the previous stage's reference.
+
 Usage: python3 learn/tracks/_tools/verify.py TRACK [SLUG ...] [--require] [--limit N]
   --require      a missing toolchain fails the run (for CI) instead of skipping the track
   --limit N      only the first N exercises (Exercism tracks have 100+)
   --home DIR     use DIR as LEARN_HOME (keeps build caches; Exercism tracks need DIR/vendor)
+LEARN_TRACKS_DIR=DIR verifies a track in DIR instead of learn/tracks (learn reads it too).
 Exit: 0 verified or skipped, 1 a problem was found, 2 usage error. Python 3.8+, stdlib only.
 """
 
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import os
 import re
@@ -24,12 +31,13 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Dict, List, NamedTuple, Optional
+from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
 REPO = Path(__file__).resolve().parents[3]
 LEARN = REPO / "bin" / "learn"
-TRACKS = REPO / "learn" / "tracks"
+TRACKS = Path(os.environ.get("LEARN_TRACKS_DIR") or REPO / "learn" / "tracks")
 TOOLCHAIN_MISSING = 127  # `learn check` exit code when the checker itself couldn't run
+TIMED_OUT = "check timed out after"  # learn's line for a check it killed (`learn check` exits 1)
 STEP_TIMEOUT_S = 1200
 
 # A failing starter must end in a verdict a beginner can act on: the checks ran, the code
@@ -47,6 +55,8 @@ VERDICT = {
 }
 # Tracks whose starters must compile and run the checks, unless "starter_compiles": false.
 HARNESS_RAN = {"haskell-koans": r"^☯ ", "rust-koans": r"checks passing"}
+# Every project check prints `✓ name` or `✗ name: what failed`; learn's own "✗ Not yet" doesn't count.
+PROJECT_VERDICT = r"^\s*✗ (?!Not yet)\S"
 
 
 class Result(NamedTuple):
@@ -76,7 +86,7 @@ def run_learn(args: List[str], cwd: Path, env: Dict[str, str]) -> Result:
     return Result(proc.returncode, proc.stdout)
 
 
-def exercises_for(track: str, home: Path, env: Dict[str, str]) -> List[Exercise]:
+def track_status(track: str, home: Path, env: Dict[str, str]) -> dict:
     result = run_learn(["status"], home, env)
     if result.code != 0:
         raise SystemExit(f"learn status failed:\n{result.output}")
@@ -84,6 +94,11 @@ def exercises_for(track: str, home: Path, env: Dict[str, str]) -> List[Exercise]
     found = next((t for t in status["tracks"] if t["slug"] == track), None)
     if found is None:
         raise SystemExit(f"no track {track!r}: {', '.join(t['slug'] for t in status['tracks'])}")
+    return found
+
+
+def exercises_for(found: dict) -> List[Exercise]:
+    track = found["slug"]
     exercises = []
     for ex in found["exercises"]:
         slug = ex["key"].split("/", 1)[1]
@@ -125,6 +140,54 @@ def summary_line(output: str) -> str:
     return lines[-1][:70] if lines else ""
 
 
+def copy_reference(refs: Dict[Path, Path]) -> None:
+    for src, dst in refs.items():
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(str(src), str(dst))
+
+
+def starter_problem(starter: Result) -> Optional[str]:
+    """What is wrong with a project stage's check of its starter, if anything."""
+    if starter.code == TOOLCHAIN_MISSING:
+        raise ToolchainMissing(starter.output)
+    if starter.code == 0:
+        return "the untouched starter PASSES"
+    if "Traceback (most recent call last)" in starter.output:
+        return f"`learn check` crashed on the starter\n{indent(starter.output)}"
+    if TIMED_OUT in starter.output:  # before the verdict: learn's own timeout line starts with ✗ too
+        return f"the starter's check timed out\n{indent(starter.output)}"
+    if not re.search(PROJECT_VERDICT, starter.output, re.MULTILINE):
+        return f"the starter fails without a clear verdict (no `✗ name` line from the checks)\n{indent(starter.output)}"
+    return None
+
+
+def verify_stage(ex: Exercise, previous: Optional[Exercise], track: str, home: Path, env: Dict[str, str]) -> Optional[str]:
+    """One project stage, in the workspace the stages before it left. `previous` is the stage
+    before it when that one was not just walked: its reference is put in place first."""
+    started = run_learn(["start", ex.key, "--print", "--force"], home, env)
+    if started.code != 0:
+        return f"`learn start` failed\n{indent(started.output)}"
+    ws = Path(json.loads(started.output.splitlines()[-1])["workspace"])
+    if previous is not None:
+        copy_reference(reference_files(track, previous.slug, ws, home))
+    starter = run_learn(["check"], ws, env)
+    problem = starter_problem(starter)
+    refs = reference_files(track, ex.slug, ws, home)
+    copy_reference(refs)  # even after a problem: the next stage builds on this one's reference
+    if problem:
+        return problem
+    if not refs:
+        return "no reference solution found"
+    solved = run_learn(["check"], ws, env)
+    if solved.code != 0:
+        return f"the reference solution FAILS\n{indent(solved.output, 40)}"
+    entry = progress_entry(home, ex.key)
+    if not (entry.get("passed") and entry.get("stars", 0) >= 1 and entry.get("xp", 0) > 0):
+        return f"passed, but progress.json didn't record it: {entry}"
+    print(f"✔ {ex.slug:<34} starter: {summary_line(starter.output)}")
+    return None
+
+
 def verify_one(ex: Exercise, track: str, home: Path, env: Dict[str, str]) -> Optional[str]:
     """None when the exercise is fine, else a description of the problem."""
     reset = run_learn(["reset", ex.key, "--yes"], home, env)  # a reused --home may hold an old attempt
@@ -151,9 +214,7 @@ def verify_one(ex: Exercise, track: str, home: Path, env: Dict[str, str]) -> Opt
     refs = reference_files(track, ex.slug, ws, home)
     if not refs:
         return "no reference solution found"
-    for src, dst in refs.items():
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(str(src), str(dst))
+    copy_reference(refs)
     solved = run_learn(["check"], ws, env)
     if solved.code != 0:
         return f"the reference solution FAILS\n{indent(solved.output, 40)}"
@@ -181,21 +242,45 @@ def parse_args(argv: List[str]) -> argparse.Namespace:
     parser.add_argument("--require", action="store_true", help="fail, don't skip, when a toolchain is missing")
     parser.add_argument("--limit", type=int, default=0, help="only the first N exercises")
     parser.add_argument("--home", type=Path, help="LEARN_HOME to use (never ~/learn)")
-    return parser.parse_args(argv)
+    return parser.parse_intermixed_args(argv)  # slugs may follow the flags, even on Python 3.8
+
+
+def selected(exercises: List[Exercise], args: argparse.Namespace) -> List[Exercise]:
+    if args.slugs:
+        wanted = set(args.slugs)
+        exercises = [ex for ex in exercises if ex.slug in wanted]
+    return exercises[: args.limit] if args.limit else exercises
+
+
+def project_plan(stages: List[Exercise], chosen: List[Exercise]) -> List[Tuple[Exercise, Optional[Exercise]]]:
+    """Each chosen stage, with the stage before it when the walk doesn't pass through that one
+    first (its reference is then copied in before the starter is checked)."""
+    plan = []
+    for ex in chosen:
+        index = stages.index(ex)
+        before = stages[index - 1] if index > 0 else None
+        plan.append((ex, None if before in chosen else before))
+    return plan
 
 
 def verify(args: argparse.Namespace, home: Path) -> int:
     env = make_env(home)
-    exercises = exercises_for(args.track, home, env)
-    if args.slugs:
-        wanted = set(args.slugs)
-        exercises = [ex for ex in exercises if ex.slug in wanted]
-    if args.limit:
-        exercises = exercises[: args.limit]
+    found = track_status(args.track, home, env)
+    exercises = exercises_for(found)
+    is_project = found.get("kind") == "project"
+    steps: List[Tuple[Exercise, Callable[[], Optional[str]]]]
+    if is_project:
+        reset = run_learn(["reset", args.track, "--yes"], home, env)  # a reused --home may hold an old walk
+        if reset.code != 0:
+            raise SystemExit(f"`learn reset {args.track}` failed:\n{reset.output}")
+        plan = project_plan(exercises, selected(exercises, args))
+        steps = [(ex, functools.partial(verify_stage, ex, before, args.track, home, env)) for ex, before in plan]
+    else:
+        steps = [(ex, functools.partial(verify_one, ex, args.track, home, env)) for ex in selected(exercises, args)]
     problems = 0
-    for ex in exercises:
+    for ex, step in steps:
         try:
-            problem = verify_one(ex, args.track, home, env)
+            problem = step()
         except ToolchainMissing as missing:
             print(indent(str(missing), 6))
             if args.require:
@@ -209,10 +294,18 @@ def verify(args: argparse.Namespace, home: Path) -> int:
             problems += 1
             print(f"✘ {ex.slug}: {problem}")
     print()
+    noun = "stages" if is_project else "exercises"
     if problems:
-        print(f"{args.track}: {problems} problem(s) in {len(exercises)} exercises.")
+        print(f"{args.track}: {problems} problem(s) in {len(steps)} {noun}.")
         return 1
-    print(f"{args.track}: all {len(exercises)} verified: every starter fails, every reference solution passes.")
+    if is_project:
+        verified = f"all {len(steps)} stages" if len(steps) > 1 else f"{len(steps)} stage"
+        print(
+            f"{args.track}: {verified} verified: every starter fails, every reference passes "
+            "and keeps the stages before it passing."
+        )
+    else:
+        print(f"{args.track}: all {len(steps)} verified: every starter fails, every reference solution passes.")
     return 0
 
 

@@ -4,7 +4,8 @@
 --
 --   <leader>ll pick exercise   <leader>lc check     <leader>lh hint     <leader>ln/lp next/prev
 --   <leader>ls solution        <leader>lr README    <leader>ld dashboard   <leader>lD docs
---   :Learn [check|hint|next|prev|solution|giveup|dash|readme|docs [lang]|<track>/<slug>]
+--   <leader>lC catch up (project tracks: back up your files, copy in the stage's reference)
+--   :Learn [check|hint|next|prev|solution|giveup|catchup|dash|readme|docs [lang]|<track>/<slug>]
 
 local M = {}
 
@@ -62,6 +63,15 @@ local function readme_window()
   end
 end
 
+--- Re-read unmodified buffers under `root` whose file changed on disk (a new stage's README and
+--- tests, the reference `learn catchup` copied in). Modified ones are left for the usual prompt.
+local function reload_unmodified(root)
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    local name = vim.api.nvim_buf_get_name(buf)
+    if vim.api.nvim_buf_is_loaded(buf) and not vim.bo[buf].modified and vim.startswith(name, root .. '/') then pcall(vim.cmd.checktime, buf) end
+  end
+end
+
 local function open_readme(root)
   local win = readme_window()
   if win then
@@ -89,6 +99,7 @@ function M.open(payload)
     vim.cmd.edit(vim.fn.fnameescape(payload.workspace .. '/' .. file))
   end
   if previous and previous ~= payload.workspace then close_previous(previous) end
+  reload_unmodified(payload.workspace)
   open_readme(payload.workspace)
   vim.notify(('%s  ·  <leader>lc check · <leader>lh hint'):format(payload.title), vim.log.levels.INFO, { title = 'learn' })
 end
@@ -193,6 +204,22 @@ function M.solution(giveup)
   end
 end
 
+--- Project tracks: give up this stage and copy its reference into the workspace (the CLI saves
+--- the files it replaces under .learn/backup/), so the next stage starts from working code.
+function M.catchup()
+  local root = require_workspace()
+  if not root then return end
+  local choices = { 'Catch up: back up my files, copy in the reference (★ at most)', 'Cancel' }
+  vim.ui.select(choices, { prompt = 'learn catchup' }, function(choice)
+    if choice ~= choices[1] then return end
+    vim.cmd 'silent! wall' -- the backup should hold what is in the editor, not an older save
+    local res = run({ 'catchup' }, { cwd = root })
+    reload_unmodified(root)
+    local text = vim.trim(table.concat({ vim.trim(res.stdout), vim.trim(res.stderr) }, '\n'))
+    vim.notify(text, res.code == 0 and vim.log.levels.INFO or vim.log.levels.WARN, { title = 'learn' })
+  end)
+end
+
 function M.toggle_readme()
   local root = require_workspace()
   if not root then return end
@@ -294,7 +321,10 @@ function M.pick()
   if not status then return end
   vim.ui.select(status.tracks, {
     prompt = ('learn · Level %d %s · %d XP · pick a track'):format(status.level, status.title, status.xp),
-    format_item = function(t) return ('%s %3d/%-3d'):format(pad(t.name, 34), t.passed, t.total) end,
+    format_item = function(t)
+      local stage = t.kind == 'project' and (t.stage and ('  stage %d/%d'):format(t.stage, t.total) or '  project') or ''
+      return ('%s %3d/%-3d%s'):format(pad(t.name, 34), t.passed, t.total, stage)
+    end,
   }, function(track)
     if not track then return end
     vim.ui.select(track.exercises, {
@@ -316,6 +346,7 @@ local SUBCOMMANDS = {
   prev = M.prev,
   solution = function() M.solution(false) end,
   giveup = function() M.solution(true) end,
+  catchup = M.catchup,
   dash = M.dashboard,
   readme = M.toggle_readme,
 }
@@ -358,13 +389,14 @@ return {
       { '<leader>lr', M.toggle_readme, desc = '[L]earn: toggle [R]EADME' },
       { '<leader>ld', M.dashboard, desc = '[L]earn: [d]ashboard' },
       { '<leader>lD', function() M.docs() end, desc = '[L]earn: offline [D]ocs (cppreference, Python, Haskell, ...)' },
+      { '<leader>lC', M.catchup, desc = '[L]earn: [C]atch up a project stage from its reference' },
     },
     config = function()
       vim.api.nvim_create_user_command('Learn', command, {
         nargs = '?',
         bang = true,
         complete = complete,
-        desc = 'learn: pick, check, hint, next, solution, giveup, dash, readme, or open <track>/<slug>',
+        desc = 'learn: pick, check, hint, next, solution, giveup, catchup, dash, readme, or open <track>/<slug>',
       })
     end,
   },

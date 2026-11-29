@@ -19,9 +19,11 @@ class Exercise:
     concepts: tuple[str, ...] = ()
     hints: tuple[str, ...] = ()
     par: int | None = None
-    kind: str = "format"  # "format" (shared format) | "exercism"
+    kind: str = "format"  # "format" (shared format) | "exercism" | "project" (a stage of one)
     language: str = ""
-    extra: dict = field(default_factory=dict, compare=False, hash=False)
+    # Per-kind data. A project stage has "stage" (1-based), "track_dir" and "earlier" (the
+    # Exercise of every stage before it, in order), so it can build its workspace on its own.
+    extra: dict = field(default_factory=dict, compare=False, hash=False, repr=False)
 
     @property
     def key(self) -> str:
@@ -35,7 +37,7 @@ class Track:
     language: str
     description: str
     exercises: tuple[Exercise, ...]
-    kind: str = "format"
+    kind: str = "format"  # "format" | "exercism" | "project" (exercises are its stages, in order)
 
     def find(self, slug: str) -> Exercise | None:
         return next((ex for ex in self.exercises if ex.slug == slug), None)

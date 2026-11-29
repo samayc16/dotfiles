@@ -1,9 +1,11 @@
-"""Workspaces: ~/learn/workspace/<track>/<slug>, one per exercise.
+"""Workspaces: ~/learn/workspace/<track>/<slug>, one per exercise, and
+~/learn/workspace/<track>, one per project track (its stages share it: see project.py).
 
 Preparing a workspace copies the learner-editable files (never overwriting edits),
 refreshes read-only support files (exercise.json "support": a Cargo.toml, tests), writes
-README.md, a `.learn.json` marker, and editor support files so the language server
-understands the exercise (pyrightconfig.json, compile_flags.txt).
+README.md, a `.learn.json` marker naming the exercise (or the current stage), and editor
+support files so the language server understands the exercise (pyrightconfig.json,
+compile_flags.txt). A project ships its own editor config as support files.
 """
 
 from __future__ import annotations
@@ -14,16 +16,18 @@ import os
 import re
 import shutil
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
-from . import exercism
+from . import exercism, project
+from .fileops import copy_new as _copy_new
+from .fileops import refresh as _refresh
+from .fileops import write_if_missing as _write_if_missing
 from .model import Exercise
 
 LEARN_HOME = Path(os.environ.get("LEARN_HOME", Path.home() / "learn"))
 WORKSPACE_ROOT = LEARN_HOME / "workspace"
 VENV_DIR = LEARN_HOME / ".venv"
 MARKER = ".learn.json"
-
 
 
 def default_swap_dirs() -> Tuple[Path, ...]:
@@ -45,6 +49,8 @@ IGNORE_DIRS = {".meta", ".docs", ".build", "build", ".git"}
 
 
 def path_for(exercise: Exercise) -> Path:
+    if exercise.kind == "project":
+        return WORKSPACE_ROOT / exercise.track
     return WORKSPACE_ROOT / exercise.track / exercise.slug
 
 
@@ -57,38 +63,23 @@ def find_marker(start: Path) -> Path | None:
     return None
 
 
-def read_marker(start: Path) -> str | None:
-    marker = find_marker(start)
-    if marker is None:
-        return None
+def _marker_key(marker: Path) -> Optional[str]:
     try:
         data = json.loads(marker.read_text())
         return f"{data['track']}/{data['slug']}"
-    except (OSError, ValueError, KeyError):
+    except (OSError, ValueError, KeyError, TypeError):
         return None
 
 
-def _copy_new(src: Path, dst: Path) -> None:
-    """Copy src -> dst unless dst exists (keeps the learner's edits)."""
-    if dst.exists():
-        return
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(src, dst)
+def read_marker(start: Path) -> str | None:
+    marker = find_marker(start)
+    return None if marker is None else _marker_key(marker)
 
 
-def _write_if_missing(path: Path, text: str) -> None:
-    if not path.exists():
-        path.write_text(text)
-
-
-def _refresh(src: Path, dst: Path) -> None:
-    """Make dst a copy of src, writing only on change (an untouched mtime keeps language
-    servers from reloading a project file on every `learn check`)."""
-    data = src.read_bytes()
-    if dst.is_file() and dst.read_bytes() == data:
-        return
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    dst.write_bytes(data)
+def current_stage(track: str) -> Optional[str]:
+    """The slug of the stage a project track's workspace is on, if it has one."""
+    key = _marker_key(WORKSPACE_ROOT / track / MARKER)
+    return key.split("/", 1)[1] if key and key.startswith(track + "/") else None
 
 
 def _ide_files(exercise: Exercise, ws: Path) -> None:
@@ -149,18 +140,29 @@ def _prepare_format(exercise: Exercise, ws: Path) -> None:
         shutil.copyfile(readme, ws / "README.md")  # instructions, not learner code: keep current
 
 
-def prepare(exercise: Exercise) -> Path:
+def prepare(exercise: Exercise, record_start: bool = True) -> Path:
+    """Make the workspace ready; for a project stage, also make it the track's current stage
+    (`record_start`: see project.prepare)."""
     ws = path_for(exercise)
     fresh = not ws.exists()  # patch Exercism tests once; never touch the learner's later edits
     ws.mkdir(parents=True, exist_ok=True)
+    marker = {"track": exercise.track, "slug": exercise.slug}
     if exercise.kind == "exercism":
         _prepare_exercism(exercise, ws, fresh)
+    elif exercise.kind == "project":
+        project.prepare(exercise, ws, record_start)
+        marker["stage"] = project.stage_number(exercise)
     else:
         _prepare_format(exercise, ws)
-    _ide_files(exercise, ws)
-    marker = {"track": exercise.track, "slug": exercise.slug}
+    if exercise.kind != "project":
+        _ide_files(exercise, ws)
     (ws / MARKER).write_text(json.dumps(marker) + "\n")
     return ws
+
+
+def learner_files(exercise: Exercise) -> List[str]:
+    """The files the learner edits: an exercise's own, or every stage's so far in a project."""
+    return project.learner_files(exercise) if exercise.kind == "project" else list(exercise.files)
 
 
 def _swap_files(path: Path) -> List[Path]:
@@ -197,7 +199,7 @@ def _modified_in_running_editor(swap: Path) -> bool:
 
 def unsaved_files(exercise: Exercise, ws: Path) -> List[str]:
     """Learner files that a running Vim/Neovim has modified but not saved: `learn check` can't see those."""
-    return [rel for rel in exercise.files if any(_modified_in_running_editor(s) for s in _swap_files(ws / rel))]
+    return [rel for rel in learner_files(exercise) if any(_modified_in_running_editor(s) for s in _swap_files(ws / rel))]
 
 
 def untouched_files(exercise: Exercise, ws: Path) -> List[str]:
@@ -217,11 +219,22 @@ def untouched_files(exercise: Exercise, ws: Path) -> List[str]:
     return untouched
 
 
-def remove(exercise: Exercise) -> bool:
-    ws = path_for(exercise)
+def _remove_dir(ws: Path) -> bool:
     if not ws.exists():
         return False
-    if WORKSPACE_ROOT not in ws.resolve().parents:
+    if WORKSPACE_ROOT.resolve() not in ws.resolve().parents:
         raise RuntimeError(f"refusing to delete outside {WORKSPACE_ROOT}: {ws}")
-    shutil.rmtree(ws)
+    shutil.rmtree(str(ws))
     return True
+
+
+def remove(exercise: Exercise) -> bool:
+    """Delete an exercise's workspace (a project stage's is the whole project's: see remove_track)."""
+    if exercise.kind == "project":
+        raise ValueError(f"{exercise.key} shares its workspace with every stage of {exercise.track}")
+    return _remove_dir(path_for(exercise))
+
+
+def remove_track(track: str) -> bool:
+    """Delete a project track's workspace: every stage's code, docs and backups."""
+    return _remove_dir(WORKSPACE_ROOT / track)

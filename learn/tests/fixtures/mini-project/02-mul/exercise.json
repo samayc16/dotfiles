@@ -1,0 +1,11 @@
+{
+  "title": "Multiply",
+  "difficulty": 1,
+  "xp": 10,
+  "concepts": ["arithmetic"],
+  "files": ["lib/mul.sh"],
+  "support": ["tests/assert.sh", "tests/stage2.sh"],
+  "open": "lib/mul.sh",
+  "check": "check.sh",
+  "hints": ["Look at lib/mul.sh.", "Use $(( )).", "echo $(( 2 * 2 ))", "echo $(( $1 * $2 ))"]
+}

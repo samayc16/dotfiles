@@ -1,0 +1,8 @@
+{
+  "name": "Mini · a calculator in shell",
+  "slug": "mini",
+  "language": "shell",
+  "kind": "project",
+  "description": "Test fixture: a three-stage project track that needs only bash.",
+  "order": ["01-add", "02-mul", "03-sub"]
+}

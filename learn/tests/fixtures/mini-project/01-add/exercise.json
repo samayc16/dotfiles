@@ -1,0 +1,11 @@
+{
+  "title": "Add",
+  "difficulty": 1,
+  "xp": 10,
+  "concepts": ["functions"],
+  "files": ["lib/calc.sh"],
+  "support": ["tests/assert.sh", "tests/stage1.sh"],
+  "open": "lib/calc.sh",
+  "check": "check.sh",
+  "hints": ["Look at lib/calc.sh.", "Use $(( )).", "echo $(( 1 + 1 ))", "echo $(( $1 + $2 ))"]
+}

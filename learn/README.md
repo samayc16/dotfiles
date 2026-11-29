@@ -11,13 +11,17 @@ learn/
 ├── learnlib/           the CLI (Python 3 stdlib only); bin/learn is the entry point
 ├── tests/              unit + end-to-end tests (CLI on the shell track, learn.lua in headless nvim):
 │                       python3 -m unittest discover -s learn/tests -t learn
-├── tracks/<track>/     custom tracks in the shared format (below)
+│                       (fixtures/mini-project: a tiny project track that needs only bash)
+├── tracks/<track>/     custom tracks in the shared format (below), project tracks among them
+├── PROJECT-TRACKS.md   the contract for project tracks
 │   └── _tools/         genkoans.py + defs/: koans are generated from one source per language
 └── projects/<lang>.md  reading quests for the example projects
 ```
 
 Data lives outside the repo in `~/learn` (override with `LEARN_HOME`): `vendor/` (Exercism),
-`projects/`, `docs/`, `workspace/<track>/<slug>/` (your solutions), `progress.json`, `.venv/`.
+`projects/`, `docs/`, `workspace/<track>/<slug>/` (your solutions; a project track has one
+`workspace/<track>/`), `progress.json`, `.venv/`. `LEARN_TRACKS_DIR` loads tracks from another
+folder than `learn/tracks` (a track in progress, a test fixture).
 
 ## Track format
 
@@ -50,3 +54,20 @@ swap file) and doesn't count a check of unsaved or untouched starter files as an
 `support` files are refreshed into the workspace on every `learn start`/`learn check` (written only when
 they changed) but never opened for editing: project files a language server needs, or tests the learner
 may read and run. Checkers should still use the pristine copies in `$LEARN_EXERCISE_DIR`.
+
+## Project tracks
+
+A track with `"kind": "project"` in track.json grows one program: its exercises are stages, and
+all of them share one workspace, `workspace/<track>/`. [PROJECT-TRACKS.md](./PROJECT-TRACKS.md)
+is the contract (layout, the workspace, the checks' environment, verification). In short:
+
+- Starting stage N copies the learner files of stages 1..N that are missing, refreshes their
+  support files, and writes stage N's README as `README.md` and every stage so far under `docs/`.
+- `learn check` runs stage N's `check.sh` from the workspace with `LEARN_STAGE=N` and
+  `LEARN_TRACK_DIR`; it runs the checks of stages 1..N. Stage N+1 opens when N passes or is given up.
+- `learn solution` shows the files the stage adds or changes; `learn catchup` (`<leader>lC`)
+  backs your files up under `.learn/backup/`, copies in the stage's reference and gives the stage
+  up (★ at most), so the next one starts from working code.
+- `learn reset <track>/<stage>` clears that stage's progress and keeps the code;
+  `learn reset <track>` deletes the project's workspace and every stage's progress.
+- `learn list`, the dashboard and `<leader>ll` show where you are: `stage 2/6`.

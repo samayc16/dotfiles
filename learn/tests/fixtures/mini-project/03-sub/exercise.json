@@ -1,0 +1,11 @@
+{
+  "title": "Subtract",
+  "difficulty": 2,
+  "xp": 20,
+  "concepts": ["extending a file"],
+  "files": [],
+  "support": ["tests/stage3.sh"],
+  "open": "lib/calc.sh",
+  "check": "check.sh",
+  "hints": ["Add to lib/calc.sh.", "Copy add.", "echo $(( 3 - 1 ))", "sub() { echo $(( $1 - $2 )); }"]
+}

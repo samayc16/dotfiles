@@ -17,7 +17,7 @@ import unittest
 from pathlib import Path
 from typing import Callable
 
-from tests.support import REPO, run_cli
+from tests.support import PROJECT, REPO, copy_project, run_cli
 
 NVIM = shutil.which("nvim")
 INIT = Path(__file__).resolve().parent / "nvim" / "init.lua"
@@ -35,7 +35,12 @@ def nvim_is_recent() -> bool:
 
 
 @unittest.skipUnless(nvim_is_recent(), "needs Neovim 0.10+")
-class LearnInNvimTest(unittest.TestCase):
+class NvimSession(unittest.TestCase):
+    """A headless nvim with the learn spec, in a temp LEARN_HOME; subclasses hold the tests."""
+
+    def extra_env(self, root: Path) -> dict:
+        return {}
+
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -50,6 +55,7 @@ class LearnInNvimTest(unittest.TestCase):
             SHELL=shutil.which("bash") or "/bin/sh",
             **{f"XDG_{kind}_HOME": str(root / kind.lower()) for kind in ("CONFIG", "DATA", "STATE", "CACHE")},
         )
+        self.env.update(self.extra_env(root))
         self.nvim = subprocess.Popen(
             [NVIM, "--headless", "--clean", "--listen", self.sock, "-c", f"luafile {INIT}"],
             cwd=str(root),
@@ -109,6 +115,11 @@ class LearnInNvimTest(unittest.TestCase):
         saved = self.home / "progress.json"
         return json.loads(saved.read_text())["exercises"] if saved.exists() else {}
 
+    def window_text(self, path: Path) -> str:
+        return next((w["text"] for w in self.state()["wins"] if w["name"] == str(path)), "")
+
+
+class LearnInNvimTest(NvimSession):
     def open_first(self) -> dict:
         self.keys(f":Learn {FIRST}<CR>")
         ws = self.home / "workspace" / FIRST
@@ -117,8 +128,6 @@ class LearnInNvimTest(unittest.TestCase):
 
     def type_solution(self) -> None:
         self.expr(f"v:lua.T.type_in('{SHELL / '01-first-grep' / 'solution' / 'solution.sh'}')")
-
-    # ── tests ───────────────────────────────────────────────────────────────
 
     def test_open_shows_the_code_with_the_readme_beside_it(self) -> None:
         state = self.open_first()
@@ -193,6 +202,29 @@ class LearnInNvimTest(unittest.TestCase):
         offered = self.state()["offered"]
         self.assertGreater(len(offered), 10)
         self.assertTrue(all(path.endswith("/README.md") for path in offered), offered[:3])
+
+
+class ProjectInNvimTest(NvimSession):
+    """The fixture project track: one workspace, <leader>lC to catch up, <leader>ln to the next stage."""
+
+    def extra_env(self, root: Path) -> dict:
+        self.track_dir = copy_project(root / "tracks")
+        return {"LEARN_TRACKS_DIR": str(root / "tracks")}
+
+    def test_catchup_swaps_in_the_reference_then_next_opens_the_following_stage(self) -> None:
+        ws = self.home / "workspace" / PROJECT
+        self.keys(f":Learn {PROJECT}/01-add<CR>")
+        self.wait_for(lambda: self.state()["current"] == str(ws / "lib" / "calc.sh"), "stage 1 to open")
+        self.assertIn("Stage 1", self.window_text(ws / "README.md"))
+        self.expr("v:lua.T.choose(1)")
+        self.keys(" lC")
+        self.wait_for(lambda: self.progress().get(f"{PROJECT}/01-add", {}).get("gave_up"), "<leader>lC to catch up")
+        reference = (self.track_dir / "01-add" / "solution" / "lib" / "calc.sh").read_text().rstrip("\n")
+        self.wait_for(lambda: self.window_text(ws / "lib" / "calc.sh") == reference, "the buffer to show the reference")
+        self.assertTrue(list((ws / ".learn" / "backup").iterdir()))
+        self.keys(" ln")
+        self.wait_for(lambda: self.state()["current"] == str(ws / "lib" / "mul.sh"), "<leader>ln to open stage 2")
+        self.wait_for(lambda: "Stage 2" in self.window_text(ws / "README.md"), "the README to show stage 2")
 
 
 if __name__ == "__main__":
