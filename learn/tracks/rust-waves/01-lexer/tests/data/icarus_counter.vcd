@@ -1,0 +1,136 @@
+$date
+	Sat Nov 28 17:06:59 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module tb $end
+$var wire 4 ! zbus [3:0] $end
+$var wire 1 " wrap $end
+$var wire 4 # nib [3:0] $end
+$var wire 8 $ count [7:0] $end
+$var reg 1 % clk $end
+$var reg 1 & en $end
+$var reg 1 ' rst_n $end
+$var integer 32 ( cycles [31:0] $end
+$var real 1 ) r $end
+$scope module dut $end
+$var wire 1 % clk $end
+$var wire 1 & en $end
+$var wire 1 ' rst_n $end
+$var wire 1 " wrap $end
+$var reg 8 * count [7:0] $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+$end
+#0
+$dumpvars
+bx *
+r0.5 )
+b0 (
+0'
+0&
+0%
+bx $
+bx #
+0"
+bz !
+$end
+#5000
+b0 #
+b0 $
+b0 *
+b1 (
+1%
+#10000
+0%
+#12000
+1'
+#15000
+b10 (
+1%
+#20000
+0%
+#22000
+b1010 !
+1&
+#25000
+b1 #
+b1 $
+b1 *
+b11 (
+1%
+#30000
+0%
+#35000
+b10 #
+b10 $
+b10 *
+b100 (
+1%
+#40000
+0%
+#45000
+b11 #
+b11 $
+b11 *
+b101 (
+1%
+#50000
+0%
+#55000
+b100 #
+b100 $
+b100 *
+b110 (
+1%
+#60000
+0%
+#62000
+bz !
+r1.25 )
+0&
+#65000
+b111 (
+1%
+#70000
+0%
+#75000
+b1000 (
+1%
+#80000
+0%
+#82000
+b1010 !
+1&
+#85000
+b101 #
+b101 $
+b101 *
+b1001 (
+1%
+#90000
+0%
+#95000
+b110 #
+b110 $
+b110 *
+b1010 (
+1%
+#100000
+0%
+#105000
+b111 #
+b111 $
+b111 *
+b1011 (
+1%
+#110000
+0%
+#112000

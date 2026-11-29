@@ -33,7 +33,8 @@ local function run_json(args, opts)
     vim.notify(vim.trim(res.stderr ~= '' and res.stderr or res.stdout), vim.log.levels.WARN, { title = 'learn' })
     return nil
   end
-  local ok, decoded = pcall(vim.json.decode, res.stdout)
+  -- luanil: a JSON null (a project with no stage started) is nil, not the truthy vim.NIL
+  local ok, decoded = pcall(vim.json.decode, res.stdout, { luanil = { object = true, array = true } })
   if not ok then
     vim.notify('learn: unexpected output\n' .. res.stdout, vim.log.levels.ERROR)
     return nil

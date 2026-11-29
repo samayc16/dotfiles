@@ -5,6 +5,8 @@ __pycache__/
 *.vcd
 *.fst
 obj_dir/
+# ...except the waveforms the learn tracks read as test fixtures
+!learn/tracks/*/*/tests/data/*.vcd
 
 # release builds (scripts/build-release.sh bundles the plexamp-tui wheel here)
 dist/
