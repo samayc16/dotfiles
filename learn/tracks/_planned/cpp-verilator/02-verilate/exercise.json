@@ -1,5 +1,5 @@
 {
-  "title": "Verilate the FIFO and drive it from C++",
+  "title": "Verilate and drive the FIFO",
   "difficulty": 3,
   "xp": 60,
   "concepts": [

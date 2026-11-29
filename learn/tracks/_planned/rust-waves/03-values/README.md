@@ -175,7 +175,7 @@ fn main() {
 }
 ```
 
-Run it with `cargo run --release`. Across six runs on one Apple-silicon laptop:
+Run it with `cargo run --release`. Across seven runs on one Apple-silicon laptop:
 
 - **Building a million entries**: 2–4 ms for the `Vec`, 60–110 ms for the `BTreeMap`.
 - **A million lookups**: 33–99 ms for the `Vec`, 108–228 ms for the `BTreeMap`.
