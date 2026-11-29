@@ -15,6 +15,9 @@ local function nav_keys()
   for key, dir in pairs(nav_dirs) do
     local lhs = '<C-' .. key .. '>'
     table.insert(keys, { lhs, '<cmd>TmuxNavigate' .. dir .. '<cr>', desc = 'Navigate ' .. dir:lower() })
+    -- From a selection too: Ctrl-j down into Claude keeps the lines as its context (claudecode holds a
+    -- selection just left for Claude's terminal). Visual mode ends first: it would carry into the next window.
+    table.insert(keys, { lhs, '<Esc><cmd>TmuxNavigate' .. dir .. '<cr>', mode = 'x', desc = 'Navigate ' .. dir:lower() })
     table.insert(keys, { lhs, terminal_nav(lhs, dir), mode = 't', expr = true, desc = 'Navigate ' .. dir:lower() })
   end
   -- Ctrl-k means "up" in insert mode too (Vim's digraph key is Ctrl-k otherwise)

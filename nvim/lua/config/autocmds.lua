@@ -40,6 +40,35 @@ autocmd({ 'WinEnter', 'BufEnter' }, {
   end,
 })
 
+-- :qa from a terminal (Claude's split, a shell): snacks closes its terminals as nvim starts to exit,
+-- so a running job can't hold up the quit, and Neovim refuses to quit when an autocmd closes the
+-- window the command came from, or swaps its buffer (what snacks does to the last window). Leave for
+-- an editor window first, as if you'd typed it there; with none open, an empty one.
+local QUIT_ALL = { qall = true, quitall = true, wqall = true, xall = true }
+local function editor_window()
+  local candidates = { vim.fn.win_getid(vim.fn.winnr '#') }
+  vim.list_extend(candidates, vim.api.nvim_tabpage_list_wins(0))
+  for _, win in ipairs(candidates) do
+    if vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_config(win).relative == '' then
+      if vim.bo[vim.api.nvim_win_get_buf(win)].buftype ~= 'terminal' then return win end
+    end
+  end
+end
+autocmd('CmdlineLeave', {
+  group = augroup 'quit-all-from-terminal',
+  callback = function()
+    if vim.v.event.abort or vim.v.event.cmdtype ~= ':' or vim.bo.buftype ~= 'terminal' then return end
+    local ok, cmd = pcall(vim.api.nvim_parse_cmd, vim.fn.getcmdline(), {})
+    if not (ok and QUIT_ALL[cmd.cmd]) then return end
+    local win = editor_window()
+    if win then
+      vim.api.nvim_set_current_win(win)
+    else
+      vim.cmd 'topleft new'
+    end
+  end,
+})
+
 autocmd('VimResized', {
   group = augroup 'resize-splits',
   callback = function()
@@ -64,5 +93,10 @@ autocmd('FileType', {
   callback = function()
     vim.opt_local.wrap = true
     vim.opt_local.spell = true
+    -- Readable in a narrow split (a learn README beside the code): wrap between words, and a
+    -- wrapped list item continues under its text, not under the bullet.
+    vim.opt_local.linebreak = true
+    vim.opt_local.breakindent = true
+    vim.opt_local.breakindentopt = 'list:-1'
   end,
 })

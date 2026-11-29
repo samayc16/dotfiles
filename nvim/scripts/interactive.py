@@ -470,6 +470,76 @@ def claude_send_selection_focuses_claude(s):
 
 
 @test
+def nav_from_visual_mode(s):
+    """Ctrl-h/j/k/l work in visual mode too (Vim's own Ctrl-j just extends the selection):
+    out of a side-by-side split, and down into Claude moved along the bottom with Ctrl-w J,
+    where the lines still selected are Claude's context."""
+    code = s.tmp / "code.py"
+    code.write_text("one\ntwo\nthree\nfour\n")
+    s.start_nvim(code)
+    right = s.nvim.lua("vim.cmd.vsplit() return vim.api.nvim_get_current_win()")  # splitright
+    s.type(b"v" + CTRL["h"])
+    left = wait_for("Ctrl-h out of visual mode", lambda: s.nvim.state()["win"] != right and s.nvim.state()["win"])
+    s.wait_state("the left split, visual mode over", win=left, mode="n")
+    s.nvim.lua("vim.api.nvim_win_close(%d, true) return true" % right)
+
+    log, claude = s.open_claude(connect=True)
+    s.nvim.lua("vim.cmd.wincmd('J') return true")  # Claude across the bottom
+    s.type(CTRL["k"])
+    s.wait_state("the file above Claude", buftype="", mode="n")
+    s.type(b"jVj")
+    s.wait_state("lines 2-3 selected", mode="V")
+    s.type(CTRL["j"])
+    s.wait_state("Ctrl-j down into Claude, typing", win=claude, mode="t")
+    s.assert_nothing_typed(log)
+
+    def context():
+        sent = s.ide_messages(log, "selection_changed")
+        last = sent[-1] if sent else None
+        if not last or last["selection"]["isEmpty"]:
+            return None
+        return last["filePath"], last["selection"]["start"]["line"], last["selection"]["end"]["line"]
+
+    got = wait_for("Claude to see the selected lines", context)
+    if not got[0].endswith("code.py") or got[1:] != (1, 2):
+        raise Failure("Claude's context is %r, wanted code.py lines 1-2 (0-based)" % (got,))
+    time.sleep(SETTLE)
+    if context() != got:
+        raise Failure("the selection Claude sees changed to %r after reaching Claude" % (context(),))
+
+
+def quit_all_from_claude(s, command, only_claude=False):
+    """Type `command` in normal mode in Claude's split; nvim must exit."""
+    s.start_nvim()
+    log, claude = s.open_claude()
+    if only_claude:
+        s.nvim.lua("vim.cmd.only() return true")
+    s.type(b"\x1c\x0e")  # Ctrl-\ Ctrl-n
+    s.wait_state("normal mode in Claude's split", win=claude, mode="nt")
+    s.type(command + b"\r")
+    wait_for("nvim to quit after %s" % command.decode(), lambda: not Path(s.nvim.sock).exists())
+
+
+@test
+def quit_all_from_claude_split(s):
+    """:qa! typed in Claude's split quits nvim, as it does from a file. snacks closes its
+    terminals as nvim exits, and Neovim refuses to quit when the window the command came from closes."""
+    quit_all_from_claude(s, b":qa!")
+
+
+@test
+def quit_all_from_claude_split_without_bang(s):
+    """:qa from Claude's split quits too: Claude's running job doesn't hold it up."""
+    quit_all_from_claude(s, b":qa")
+
+
+@test
+def quit_all_when_claude_is_the_only_window(s):
+    """:qa! with nothing but Claude's split open (no editor window to move to) still quits."""
+    quit_all_from_claude(s, b":qa!", only_claude=True)
+
+
+@test
 def nav_to_tmux_pane_and_back(s):
     """At nvim's edge Ctrl-l moves to the next tmux pane, from a buffer or a terminal;
     Ctrl-h in a non-vim pane comes back. Neither pane's program sees the keys."""
@@ -779,6 +849,29 @@ def statusline_shows_mode_file_and_exercise(s):
     s.type(ESC)
     s.nvim.lua("vim.cmd.terminal() vim.cmd.startinsert() return true")
     wait_for("TERMINAL", shows("TERMINAL"))
+
+
+@test
+def prose_wraps_at_words(s):
+    """Markdown (a learn README in a narrow pane beside the code) soft-wraps at word boundaries,
+    and a wrapped bullet's lines line up under its text, not under the dash."""
+    readme = s.tmp / "README.md"
+    readme.write_text("- **term**: " + "explanation " * 30 + "\n")
+    s.start_nvim(readme)
+    s.nvim.lua("vim.cmd 'vsplit' vim.api.nvim_win_set_width(0, 30) return true")
+    # The text column where the bullet's second display line starts: 3 is under "**term**", 1 the dash.
+    got = s.nvim.lua(
+        "local win = vim.api.nvim_get_current_win() local info = vim.fn.getwininfo(win)[1] "
+        "local line = vim.api.nvim_buf_get_lines(0, 0, 1, false)[1] "
+        "local first, col = vim.fn.screenpos(win, 1, 1).row, nil "
+        "for c = 1, #line do local p = vim.fn.screenpos(win, 1, c) "
+        "if p.row > first then col = p.col - info.wincol - info.textoff + 1 break end end "
+        "return { wrap = vim.wo.wrap, linebreak = vim.wo.linebreak, second_line_col = col }"
+    )
+    if not (got["wrap"] and got["linebreak"]):
+        raise Failure("markdown should wrap at words (wrap and linebreak on), got %r" % got)
+    if got["second_line_col"] != 3:
+        raise Failure("a wrapped bullet should continue under its text (column 3), got %r" % got)
 
 
 @test
