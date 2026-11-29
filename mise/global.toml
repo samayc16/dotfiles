@@ -33,7 +33,7 @@
 # Shell tools used by the aliases, fzf widgets and lazygit config
 "github:BurntSushi/ripgrep" = { version = "16.0.0", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "ripgrep-*-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "ripgrep-*-aarch64-unknown-linux-musl.tar.gz" } } }
 "github:sharkdp/fd" = { version = "10.5.2", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "fd-*-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "fd-*-aarch64-unknown-linux-musl.tar.gz" } } }
-"github:sharkdp/bat" = { version = "0.26.1", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "bat-*-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "bat-*-aarch64-unknown-linux-musl.tar.gz" } } }
+"github:sharkdp/bat" = { version = "0.27.0", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "bat-*-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "bat-*-aarch64-unknown-linux-musl.tar.gz" } } }
 "github:eza-community/eza" = { version = "0.23.5", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "eza_x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "eza_aarch64-unknown-linux-gnu.tar.gz" } } }
 "github:dandavison/delta" = { version = "0.22.0", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "delta-*-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "delta-*-aarch64-unknown-linux-gnu.tar.gz" } } }
 "github:ajeetdsouza/zoxide" = { version = "0.10.0", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "zoxide-*-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "zoxide-*-aarch64-unknown-linux-musl.tar.gz" } } }
