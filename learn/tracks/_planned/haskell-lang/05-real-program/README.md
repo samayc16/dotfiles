@@ -106,7 +106,7 @@ render (Node x kids) = do
   pure ((replicate depth ' ' ++ x) : rest)
 ```
 
-### Constraints instead of a concrete stack
+### Constraints, not a fixed stack
 
 Now with IO. `MonadIO m` means "`liftIO` works here", so `logged` runs in any stack with `IO` at the bottom and `Int` state somewhere in it.
 

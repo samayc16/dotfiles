@@ -175,9 +175,9 @@ fn main() {
 }
 ```
 
-Run it with `cargo run --release`. Across seven runs on one Apple-silicon laptop:
+Run it with `cargo run --release`. Across eight runs on one Apple-silicon laptop:
 
-- **Building a million entries**: 2–4 ms for the `Vec`, 60–110 ms for the `BTreeMap`.
+- **Building a million entries**: 1.7–4.1 ms for the `Vec`, 48–108 ms for the `BTreeMap`.
 - **A million lookups**: 33–99 ms for the `Vec`, 108–228 ms for the `BTreeMap`.
 
 The spread comes from machine load; the ratios held, about 30× to build and 2–4× to look up. Time release builds only: the same program in a debug build was 5–10 times slower, and not evenly.

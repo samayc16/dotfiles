@@ -241,18 +241,16 @@ fn json_string(s: &str) -> String {
 fn main() {
     let rows = [
         ("top.u_fifo", "say \"hi\", twice"),
-        ("top.\\esc", "tab\there\u{1}"),
+        ("top.\\esc", "tab\there"),
     ];
     for (path, note) in rows {
         println!("{},{}", csv_field(path), csv_field(note));
     }
     for (path, note) in rows {
-        println!(
-            "{{\"path\":{},\"note\":{}}}",
-            json_string(path),
-            json_string(note)
-        );
+        let (p, n) = (json_string(path), json_string(note));
+        println!("{{\"path\":{p},\"note\":{n}}}");
     }
+    println!("{}", json_string("ctrl-A is \u{1}"));
 }
 ```
 
@@ -260,8 +258,11 @@ fn main() {
 top.u_fifo,"say ""hi"", twice"
 top.\esc,tab	here
 {"path":"top.u_fifo","note":"say \"hi\", twice"}
-{"path":"top.\\esc","note":"tab\there\u0001"}
+{"path":"top.\\esc","note":"tab\there"}
+"ctrl-A is \u0001"
 ```
+
+The tab in the second line is a real tab: CSV needs no escape for it.
 
 `write!` works on anything with a `write_fmt` method, and there are two traits that provide one. `std::io::Write` is for byte sinks (files, stdout, `Vec<u8>`); `std::fmt::Write` is for `String`. Import `fmt::Write as _` to write into a `String` without the names clashing.
 
