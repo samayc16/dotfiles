@@ -78,3 +78,21 @@ jobs:
         run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
       - name: Every starter fails, every solution passes
         run: LEARN_HOME="$RUNNER_TEMP/learn" bash learn/tracks/rust-koans/_verify.sh
+
+  # Project tracks (learn/PROJECT-TRACKS.md): verify.py walks the stages in order through the
+  # real CLI: each starter fails, each reference passes and keeps the stages before it passing.
+  haskell-lang:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: GHC 9.14 (GHC2024; the image's apt GHC is 9.4)
+        uses: haskell-actions/setup@v2
+        with:
+          ghc-version: "9.14.1"
+          cabal-update: false
+      - name: Every stage's starter fails, every reference passes
+        run: LEARN_HOME="$RUNNER_TEMP/learn" python learn/tracks/_tools/verify.py haskell-lang --require
