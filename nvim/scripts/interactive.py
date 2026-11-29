@@ -852,6 +852,29 @@ def statusline_shows_mode_file_and_exercise(s):
 
 
 @test
+def prose_wraps_at_words(s):
+    """Markdown (a learn README in a narrow pane beside the code) soft-wraps at word boundaries,
+    and a wrapped bullet's lines line up under its text, not under the dash."""
+    readme = s.tmp / "README.md"
+    readme.write_text("- **term**: " + "explanation " * 30 + "\n")
+    s.start_nvim(readme)
+    s.nvim.lua("vim.cmd 'vsplit' vim.api.nvim_win_set_width(0, 30) return true")
+    # The text column where the bullet's second display line starts: 3 is under "**term**", 1 the dash.
+    got = s.nvim.lua(
+        "local win = vim.api.nvim_get_current_win() local info = vim.fn.getwininfo(win)[1] "
+        "local line = vim.api.nvim_buf_get_lines(0, 0, 1, false)[1] "
+        "local first, col = vim.fn.screenpos(win, 1, 1).row, nil "
+        "for c = 1, #line do local p = vim.fn.screenpos(win, 1, c) "
+        "if p.row > first then col = p.col - info.wincol - info.textoff + 1 break end end "
+        "return { wrap = vim.wo.wrap, linebreak = vim.wo.linebreak, second_line_col = col }"
+    )
+    if not (got["wrap"] and got["linebreak"]):
+        raise Failure("markdown should wrap at words (wrap and linebreak on), got %r" % got)
+    if got["second_line_col"] != 3:
+        raise Failure("a wrapped bullet should continue under its text (column 3), got %r" % got)
+
+
+@test
 def dashboard_on_bare_nvim(s):
     """`nvim` with no file opens the dashboard; its keys work, and opening a file leaves it."""
     s.start_nvim(dashboard=True)

@@ -93,5 +93,10 @@ autocmd('FileType', {
   callback = function()
     vim.opt_local.wrap = true
     vim.opt_local.spell = true
+    -- Readable in a narrow split (a learn README beside the code): wrap between words, and a
+    -- wrapped list item continues under its text, not under the bullet.
+    vim.opt_local.linebreak = true
+    vim.opt_local.breakindent = true
+    vim.opt_local.breakindentopt = 'list:-1'
   end,
 })
