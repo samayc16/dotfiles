@@ -1,0 +1,33 @@
+{
+  "title": "The lexer: a zero-copy VCD tokenizer",
+  "difficulty": 3,
+  "xp": 50,
+  "concepts": [
+    "structs and enums that borrow (lifetimes)",
+    "impl Iterator with a borrowed Item",
+    "byte scanning and char boundaries",
+    "a lexer as a state machine",
+    "Copy enums",
+    "FusedIterator"
+  ],
+  "files": [
+    "src/lib.rs",
+    "src/lexer.rs"
+  ],
+  "support": [
+    "Cargo.toml",
+    "tests/common/mod.rs",
+    "tests/data/counter.v",
+    "tests/data/icarus_counter.vcd",
+    "tests/data/verilator_counter.vcd",
+    "tests/stage1_lexer.rs"
+  ],
+  "open": "src/lexer.rs",
+  "check": "check.sh",
+  "hints": [
+    "Start with `Keyword::from_word` and `as_str` (one table of 13 pairs serves both), then `next`: skip whitespace, record the line, read a word, and classify it by `self.mode` and its first character. Rules 2 to 8 of the README are the whole spec, in order.",
+    "Keep `src: &'a str`, a byte position, the current line, the last token's line and the mode in `Lexer`. Scan `src.as_bytes()` and slice `&self.src[start..self.pos]` only where you stopped next to an ASCII byte. In Words mode only `$end` is special; in Text mode look for a whole-word `$end` and emit the trimmed text before it.",
+    "The same shapes on other data: `let word = &self.src[start..self.pos];` · `match word.split_at(1) { (\"#\", digits) if !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()) => digits.parse().map_or(Token::Word(word), Token::Time), _ => … }` · for `b` and `r`, read one more word with the same helper, and put the position back if there is none.",
+    "Near-answer for Text mode: `let rest = &self.src[self.pos..]; let end = rest.match_indices(\"$end\").map(|(i, _)| i).find(|&i| /* whitespace or an edge on both sides */); let text = rest[..end.unwrap_or(rest.len())].trim_end();` Then move `pos` on by `text.len()`, count the newlines in `text`, switch to `Mode::Top` only if `end` was found, and return `Token::Text(text)` unless it is empty."
+  ]
+}

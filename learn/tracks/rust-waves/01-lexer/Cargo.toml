@@ -1,0 +1,13 @@
+# Read-only: `learn check` refreshes this file from the track.
+[package]
+name = "waves"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+
+[profile.release]
+debug = "line-tables-only"
+
+# A project of its own, even inside a directory that holds a Cargo workspace.
+[workspace]

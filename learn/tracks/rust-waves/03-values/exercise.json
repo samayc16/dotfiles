@@ -1,0 +1,29 @@
+{
+  "title": "Values: four-state signals and value at time t",
+  "difficulty": 3,
+  "xp": 60,
+  "concepts": [
+    "domain enums and derive rules (f64 vs Eq)",
+    "FromStr and collecting into Result",
+    "consuming methods (self)",
+    "sorted Vec with partition_point vs BTreeMap",
+    "HashMap lookups through Borrow",
+    "invariants with last_mut and slice patterns",
+    "newtype ids"
+  ],
+  "files": [
+    "src/value.rs",
+    "src/trace.rs"
+  ],
+  "support": [
+    "tests/stage3_values.rs"
+  ],
+  "open": "src/trace.rs",
+  "check": "check.sh",
+  "hints": [
+    "Uncomment `pub mod trace; pub mod value;` in src/lib.rs, and add the four new `ErrorKind` variants and `From<ValueError>` to src/error.rs (their messages are in rule 13). Do `Value` first (`from_bits`, `from_str`, `fit`, `Display`), then `Trace::parse`.",
+    "`Trace::parse` is `parse_header(&mut lexer)`, then the same lexer for the body: a `match` on each token, with the current time in a variable. A `HashMap<String, SignalId>` built from the header maps id codes to signals, and each distinct code gets a `Signal { width, real, changes }`. Put append-with-the-invariant in one function, like `push` in the README.",
+    "The same shapes on other data: `let i = changes.partition_point(|c| c.time <= t); i.checked_sub(1).map(|i| &changes[i].value)` · `s.chars().map(|c| Bit::from_char(c).ok_or(ValueError::BadChar(c))).collect::<Result<Vec<_>, _>>()` · `let mut out = Vec::with_capacity(w); out.resize(w - bits.len(), fill); out.extend(bits);`",
+    "Near-answer for the invariant: `match changes.last_mut() { Some(last) if last.time == t => last.value = value, Some(last) if last.value == value => {} _ => changes.push(Change { time: t, value }) }` and then `if let [.., a, b] = changes.as_slice() && a.value == b.value { changes.pop(); }`. For the hex `Display`, pad the bits on the left to a multiple of 4 and print each group of 4 with `char::from_digit(n, 16)`."
+  ]
+}

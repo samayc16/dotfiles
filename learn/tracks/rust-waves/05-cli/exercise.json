@@ -1,0 +1,33 @@
+{
+  "title": "The waves command line",
+  "difficulty": 3,
+  "xp": 60,
+  "concepts": [
+    "std::env::args_os, OsString and PathBuf",
+    "hand-written argument parsing",
+    "fn main() -> ExitCode",
+    "Box<dyn BufRead> for a file or stdin",
+    "reused line buffers",
+    "BufWriter and broken pipes",
+    "CSV and JSON escaping, fmt::Write",
+    "one error enum over io::Error and ParseError",
+    "testing a binary with CARGO_BIN_EXE"
+  ],
+  "files": [
+    "src/load.rs",
+    "src/output.rs",
+    "src/cli.rs",
+    "src/main.rs"
+  ],
+  "support": [
+    "tests/stage5_cli.rs"
+  ],
+  "open": "src/cli.rs",
+  "check": "check.sh",
+  "hints": [
+    "Uncomment `pub mod cli; pub mod load; pub mod output;` in src/lib.rs; src/main.rs is already complete. Start with `output` (pure functions), then `load::read_header` and `load::load`, then `cli::parse_args`, and `cli::run` last.",
+    "`load` needs stage 3's body loop, so move it out of `Trace::parse` into a `pub(crate)` builder with `new(header)`, `feed(token)` and `finish()`, which both use. In `load`, keep one `String`, `read_line` into it, lex it with `Lexer::resume(&line, mode, line_no)`, and carry `lexer.mode()` on to the next line.",
+    "The same shapes on other data: `while let Some(arg) = args.next() { match arg.to_str() { Some(\"--\") => positional.extend(args.by_ref()), Some(s) if s.starts_with('-') && s != \"-\" => …, _ => positional.push(arg) } }` · `Err(e) if e.kind() == io::ErrorKind::BrokenPipe => ExitCode::SUCCESS` · `let input: Box<dyn BufRead> = match &args.input { Input::Stdin => Box::new(io::stdin().lock()), Input::Path(p) => Box::new(BufReader::new(File::open(p)?)) };`",
+    "Near-answer for `run`: parse the arguments (on error, write the two lines to `err` and return 2); for `Help`, write `USAGE`; otherwise load, build the command's `Table`, `output::write` it to `out`, and `out.flush()`. Then map the outcome: found 0, nothing found 1, usage 2, input 3, and `BrokenPipe` 0. A small `enum Failure { Usage(String), Input(String), Output(io::Error) }` makes the exit code follow from the kind."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "title": "The header: a typed model and errors with line numbers",
+  "difficulty": 3,
+  "xp": 50,
+  "concepts": [
+    "custom error enum with Display and Error",
+    "source() chains",
+    "? with From",
+    "map_err for context",
+    "FromStr",
+    "#[non_exhaustive]",
+    "building a tree with a stack",
+    "&mut iterator passed between functions"
+  ],
+  "files": [
+    "src/error.rs",
+    "src/header.rs"
+  ],
+  "support": [
+    "tests/stage2_header.rs"
+  ],
+  "open": "src/header.rs",
+  "check": "check.sh",
+  "hints": [
+    "First uncomment `pub mod error; pub mod header;` in src/lib.rs. Then the error types (`Display` from the README's message list, `source()` for the two wrapped errors, the two `From`s, `report`), then `Timescale::from_str` and the kinds, and `parse_header` last. `Display for Token` starts in src/error.rs; keep it there or move it to lexer.rs.",
+    "`parse_header` is one loop over `lexer.next()` with a `match` arm per command. Helpers that take `&mut Lexer` keep it short: `next_word(lexer, \"a width\")`, `expect_end(lexer)`, `words_to_end(lexer)`, `text_to_end(lexer)`. Keep the open scopes in a `Vec<Scope>`: push on `$scope`, and on `$upscope` pop one and move it into its parent.",
+    "The same shapes on other data: `let n = word.parse::<NonZeroU32>().map_err(|e| ParseError { line: lexer.line(), kind: e.into() })?.get();` · `match lexer.next() { Some(Token::Word(w)) => Ok(w), Some(t) => Err(/* Unexpected { found: t.to_string(), expected } */), None => Err(/* UnexpectedEof { expected } */) }` · `open.iter().map(|s| s.name.as_str()).chain([name]).collect::<Vec<_>>().join(\".\")`",
+    "Near-answer for `report`: `let mut out = err.to_string(); let mut cause = err.source(); while let Some(e) = cause { out.push_str(\": \"); out.push_str(&e.to_string()); cause = e.source(); } out`. `ParseError::source` returns `self.kind.source()`, not `Some(&self.kind)`, because its `Display` already printed the kind."
+  ]
+}

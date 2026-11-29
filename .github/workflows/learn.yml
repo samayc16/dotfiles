@@ -96,3 +96,16 @@ jobs:
           cabal-update: false
       - name: Every stage's starter fails, every reference passes
         run: LEARN_HOME="$RUNNER_TEMP/learn" python learn/tracks/_tools/verify.py haskell-lang --require
+
+  rust-waves:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Toolchain (stable 1.88+; no crates, so the checks build offline)
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Every stage's starter fails, every reference passes
+        run: LEARN_HOME="$RUNNER_TEMP/learn" python learn/tracks/_tools/verify.py rust-waves --require

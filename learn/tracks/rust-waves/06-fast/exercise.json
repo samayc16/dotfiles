@@ -1,0 +1,31 @@
+{
+  "title": "Gigabyte dumps, fast",
+  "difficulty": 5,
+  "xp": 100,
+  "concepts": [
+    "measuring and profiling release builds",
+    "counting allocations with a global allocator",
+    "hashing cost and dense id decoding",
+    "std::thread::scope",
+    "bounded channels and a shared receiver",
+    "a reorder buffer",
+    "Arc vs scoped borrows",
+    "the while-let lock trap",
+    "speculate and repair at block boundaries"
+  ],
+  "files": [
+    "src/fast.rs"
+  ],
+  "support": [
+    "tests/stage6_fast.rs",
+    "examples/gen_vcd.rs"
+  ],
+  "open": "src/fast.rs",
+  "check": "check.sh",
+  "hints": [
+    "Uncomment `pub mod fast;` in src/lib.rs. Get `decode_id` and `CountingReader` passing first, then a `fast::load` that works with `threads: 1` (blocks parsed one after another on this thread), and add threads only after that. `same_as_parse` at block size 1 finds most seam bugs.",
+    "Read blocks on the calling thread: `reader.by_ref().take(n).read_to_end(&mut block)`, then whole lines until one starts with `#`, which begins the next block. Each worker parses one block into its own per-signal change lists, and reports its first error, first and last time, newline count and end mode. The merger appends blocks in order, applying the stage 3 invariant at each seam.",
+    "The same shapes as the README's pipeline: `let (work_tx, work_rx) = mpsc::sync_channel(2 * threads); let work_rx = Mutex::new(work_rx);` · in each worker `let job = work_rx.lock().unwrap().recv(); let Ok((seq, block)) = job else { break };` (not `while let`) · a merger thread with a `BTreeMap<usize, _>` reorder buffer · `drop(done_tx)` once the workers have their clones.",
+    "Near-answer for the seams: keep the file line of the next block's first line (the header's line count to start with, then plus each block's newline count); an error on line L of a block is on file line start + L − 1. If the previous block's lexer ended in a mode other than `Top`, throw this block's result away and parse it again, in order, from that mode and the current time. On an error, set an `AtomicBool` that the reader checks, and keep draining results so no thread blocks."
+  ]
+}

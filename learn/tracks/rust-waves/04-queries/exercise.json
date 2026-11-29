@@ -1,0 +1,30 @@
+{
+  "title": "Queries: a small language, evaluated lazily",
+  "difficulty": 4,
+  "xp": 75,
+  "concepts": [
+    "recursive enums with Box",
+    "recursive descent parsing with precedence",
+    "Display that round-trips",
+    "operator overloading (BitAnd, BitOr, Not)",
+    "closures as compiled code (Box<dyn Fn>)",
+    "lazy iterator pipelines",
+    "impl Trait returns and use<..> capture (edition 2024)",
+    "DoubleEndedIterator",
+    "binary search windows"
+  ],
+  "files": [
+    "src/query/mod.rs"
+  ],
+  "support": [
+    "tests/stage4_queries.rs"
+  ],
+  "open": "src/query/mod.rs",
+  "check": "check.sh",
+  "hints": [
+    "Uncomment `pub mod query;` in src/lib.rs. src/query/mod.rs also holds skeletons of the `Bit` operators and `Trace::resolve`: implement them there, or move them into value.rs and trace.rs (not both). Then a small lexer for the query text, the parser, `Display`, and `events` and `run` last.",
+    "Write one parser function per grammar rule (`or`, `and`, `not`, `cmp`, `atom`), each looping or recursing like the README's arithmetic parser. Keep each token's byte offset, so a syntax error is `Syntax { at: the current token's offset, … }`. Evaluate by compiling the condition once into `Box<dyn Fn(u64) -> Bit + 't>` closures that read `trace.value_before(id, t)`.",
+    "The same shapes on other data: `Expr::And(a, b) => { let (a, b) = (compile(a, trace)?, compile(b, trace)?); Box::new(move |t| a(t) & b(t)) }` · `let lo = changes.partition_point(|c| c.time < start);` · `(lo..hi).filter(move |&i| fires(edge, i.checked_sub(1).map(|j| &changes[j].value), &changes[i].value)).map(move |i| changes[i].time)`: a range is a `DoubleEndedIterator`, so `next_back()` serves `last`.",
+    "Near-answer for the parentheses in `Display`: give each node a precedence (`|` 1, `&` 2, `!` 3, `==` and `!=` 4, signals and numbers 5) and print a child in parentheses when its precedence is lower than its position needs: the left child of `&` needs 2, its right child 3 (the operators are left-associative), the operand of `!` 3, and each side of `==` 5."
+  ]
+}
