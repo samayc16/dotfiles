@@ -11,26 +11,26 @@ plexamp-tui                  release  https://github.com/samayc16/plexamp-tui   
 
 # install.d/mise.sh and zsh.sh: mise itself (static musl build), and zsh-bin's install script,
 # which installs a static zsh where there is none and no root (it checks the archive's sha256)
-mise                         release  https://github.com/jdx/mise                                     v2026.11.14
+mise                         release  https://github.com/jdx/mise                                     v2026.11.16
 zsh-bin                      commit   https://github.com/romkatv/zsh-bin                              0c5d2f31679a6bd9a639c1d0b027feed7c271625
 
 # learn/fetch.sh: Exercism tracks, example projects, offline docs
 learn/exercism-python        commit   https://github.com/exercism/python                              479f11b44b02337b0413e805b948491c2179615a
 learn/exercism-c             commit   https://github.com/exercism/c                                   fd2897b353504d778f308a88ab0244f8ede8e582
-learn/exercism-cpp           commit   https://github.com/exercism/cpp                                 26344c1e3c16ade801746bc52891b3bc956f60d5
-learn/exercism-swift         commit   https://github.com/exercism/swift                               a0e8e9ef7453d4010e123c6af8e1fb296eafad43
-learn/exercism-rust          commit   https://github.com/exercism/rust                                0a9b22d667da5a226bf480b0152ae29dfba99545
+learn/exercism-cpp           commit   https://github.com/exercism/cpp                                 bb4cfcce36a8164db830a675937f9cc9898048b9
+learn/exercism-swift         commit   https://github.com/exercism/swift                               0e5bba8da35d614cf0ee28c23d7edcf28a49262d
+learn/exercism-rust          commit   https://github.com/exercism/rust                                3ecbfa8c936c1dc4e2621acf5582617244482b8b
 learn/kilo                   commit   https://github.com/antirez/kilo                                 323d93b29bd89a2cb446de90c4ed4fea1764176e
 learn/chibicc                commit   https://github.com/rui314/chibicc                               90d1f7f199cc55b13c7fdb5839d1409806633fdb
 learn/argparse               commit   https://github.com/p-ranav/argparse                             7d093f8e1201db2dded2eee94de77665698ee9dc
 learn/SPSCQueue              commit   https://github.com/rigtorp/SPSCQueue                            cd49c7cb430fbb298d981c1793c0d46348c4c9d5
 learn/micrograd              commit   https://github.com/karpathy/micrograd                           7bc720e951fe422b8f8814aa5aa1b64121d26b4c
 learn/stamina                commit   https://github.com/hynek/stamina                                8f399b7bd620cfa7e0f5928cb243c025a0f10451
-learn/swift-argument-parser  commit   https://github.com/apple/swift-argument-parser                  d225b6fe8aed45478d1e36e770bf269c5d48d3a9
+learn/swift-argument-parser  commit   https://github.com/apple/swift-argument-parser                  56a2bc5f22e05cce8d3dfddda6112bd7aca01141
 learn/picorv32               commit   https://github.com/YosysHQ/picorv32                             ef203c2b0a3fb793280f5114941416c425c5b461
 learn/lyah                   commit   https://github.com/learnyouahaskell/learnyouahaskell.github.io  1e60d107cceadccf2a2d4b6cf67e94fc77c61e19
 learn/swift-book             commit   https://github.com/swiftlang/swift-book                         16a2a4caa408c86fc85bde1e1dfff4745b6e454c
-learn/verilator-docs         commit   https://github.com/verilator/verilator                          664f8840ee9f3f3f7f9e1173647231f11b03c36b
+learn/verilator-docs         commit   https://github.com/verilator/verilator                          bf408e3f0cfcb11b4538005dfdb94baa324126ce
 
 # install.d/zsh.sh (Linux; macOS gets them from Homebrew): the prompt and plugins zshrc loads,
 # cloned into ~/.local/share/zsh-plugins/<name>
@@ -41,7 +41,7 @@ zsh/fzf-tab                  commit   https://github.com/Aloxaf/fzf-tab         
 
 # nvim/lua/plugins/lsp.lua: Mason's package registry. This one pin fixes the version of every
 # language server, formatter, linter and debug adapter; nvim/scripts/bootstrap.lua installs them.
-mason-registry               release  https://github.com/mason-org/mason-registry                     2026-11-29-empty-bread
+mason-registry               release  https://github.com/mason-org/mason-registry                     2026-11-30-one-dancer
 
 # install.d/tmux.sh: TPM and the plugins tmux.conf lists, cloned into ~/.tmux/plugins/<name>
 tmux/tpm                     commit   https://github.com/tmux-plugins/tpm                             e261deb1b47614eed3400089ce7197dc68acc4eb
@@ -66,7 +66,7 @@ mise/fd                      mise     github:sharkdp/fd                         
 mise/fzf                     mise     fzf                                                             0.75.0
 mise/bat                     mise     github:sharkdp/bat                                              0.27.0
 mise/eza                     mise     github:eza-community/eza                                        0.23.5
-mise/delta                   mise     github:dandavison/delta                                         0.22.0
+mise/delta                   mise     github:dandavison/delta                                         0.23.0
 mise/lazygit                 mise     lazygit                                                         0.66.3
 mise/zoxide                  mise     github:ajeetdsouza/zoxide                                       0.10.0
 mise/jq                      mise     jq                                                              1.8.2
