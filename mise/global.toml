@@ -24,7 +24,7 @@
 # build from unofficial-builds.nodejs.org (~/.config/mise/conf.d/musl.toml).
 
 # Editor: the nvim config targets 0.12 (pins.txt: neovim@0.12); move to a new minor deliberately.
-"github:neovim/neovim" = { version = "0.12.6", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "nvim-linux-x86_64.tar.gz" }, linux-arm64 = { asset_pattern = "nvim-linux-arm64.tar.gz" } } }
+"github:neovim/neovim" = { version = "0.12.7", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "nvim-linux-x86_64.tar.gz" }, linux-arm64 = { asset_pattern = "nvim-linux-arm64.tar.gz" } } }
 # nvim-treesitter (main) needs CLI ≥ 0.26.1. The GitHub release binaries need glibc 2.39
 # (no Debian 12 / RHEL 9); the conda-forge build runs on glibc ≥ 2.17.
 "conda:tree-sitter-cli" = { version = "0.27.2", os = ["linux"] }
@@ -53,7 +53,7 @@ jq = { version = "1.8.2", os = ["linux"] }           # upstream's static build
 
 # Runtimes for language servers (mason installs npm/pip-based servers with these)
 node = { version = "26.14.0", os = ["linux"] }
-"github:astral-sh/uv" = { version = "0.13.10", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "uv-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "uv-aarch64-unknown-linux-musl.tar.gz" } } }
+"github:astral-sh/uv" = { version = "0.13.12", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "uv-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "uv-aarch64-unknown-linux-musl.tar.gz" } } }
 
 [settings]
 # Prefer prebuilt release binaries; never prompt (CI / unattended installs).
