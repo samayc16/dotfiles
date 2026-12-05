@@ -39,7 +39,7 @@
 "github:ajeetdsouza/zoxide" = { version = "0.11.0", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "zoxide-*-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "zoxide-*-aarch64-unknown-linux-musl.tar.gz" } } }
 fzf = { version = "0.75.0", os = ["linux"] }         # Go: static
 lazygit = { version = "0.67.0", os = ["linux"] }     # Go: static
-gh = { version = "2.106.0", os = ["linux"] }         # Go: static
+gh = { version = "2.106.1", os = ["linux"] }         # Go: static
 jq = { version = "1.8.2", os = ["linux"] }           # upstream's static build
 
 # History search (Ctrl-R), the tmux session picker (prefix T), file manager (y), process viewer and
