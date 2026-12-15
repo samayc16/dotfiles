@@ -11,11 +11,11 @@ plexamp-tui                  release  https://github.com/samayc16/plexamp-tui   
 
 # install.d/mise.sh and zsh.sh: mise itself (static musl build), and zsh-bin's install script,
 # which installs a static zsh where there is none and no root (it checks the archive's sha256)
-mise                         release  https://github.com/jdx/mise                                     v2026.12.7
+mise                         release  https://github.com/jdx/mise                                     v2026.12.8
 zsh-bin                      commit   https://github.com/romkatv/zsh-bin                              0c5d2f31679a6bd9a639c1d0b027feed7c271625
 
 # learn/fetch.sh: Exercism tracks, example projects, offline docs
-learn/exercism-python        commit   https://github.com/exercism/python                              41172e6993372069247010fb1da1f4618443545f
+learn/exercism-python        commit   https://github.com/exercism/python                              944fb2e40c176e485afb3ba048a78f730282165f
 learn/exercism-c             commit   https://github.com/exercism/c                                   3d7fc1cf38c0c3236d8345f8d166c9cb767184f7
 learn/exercism-cpp           commit   https://github.com/exercism/cpp                                 bb4cfcce36a8164db830a675937f9cc9898048b9
 learn/exercism-swift         commit   https://github.com/exercism/swift                               0e5bba8da35d614cf0ee28c23d7edcf28a49262d
@@ -25,12 +25,12 @@ learn/chibicc                commit   https://github.com/rui314/chibicc         
 learn/argparse               commit   https://github.com/p-ranav/argparse                             7d093f8e1201db2dded2eee94de77665698ee9dc
 learn/SPSCQueue              commit   https://github.com/rigtorp/SPSCQueue                            cd49c7cb430fbb298d981c1793c0d46348c4c9d5
 learn/micrograd              commit   https://github.com/karpathy/micrograd                           7bc720e951fe422b8f8814aa5aa1b64121d26b4c
-learn/stamina                commit   https://github.com/hynek/stamina                                cec3d12e54405fc88b5bfb852411947285d7f78a
+learn/stamina                commit   https://github.com/hynek/stamina                                b811ef22b83cca2cb045c8e4e5b530a58ef96e69
 learn/swift-argument-parser  commit   https://github.com/apple/swift-argument-parser                  56a2bc5f22e05cce8d3dfddda6112bd7aca01141
 learn/picorv32               commit   https://github.com/YosysHQ/picorv32                             ef203c2b0a3fb793280f5114941416c425c5b461
 learn/lyah                   commit   https://github.com/learnyouahaskell/learnyouahaskell.github.io  7304da44e940950dbefcf27ca482f86342e2eef2
 learn/swift-book             commit   https://github.com/swiftlang/swift-book                         16a2a4caa408c86fc85bde1e1dfff4745b6e454c
-learn/verilator-docs         commit   https://github.com/verilator/verilator                          27b0a2dc572a4e245d0b1a11c64f703ed9a1ee45
+learn/verilator-docs         commit   https://github.com/verilator/verilator                          b3cfd0c80fbb4a4c6c07035fbfb3e0b22a10c47e
 
 # install.d/zsh.sh (Linux; macOS gets them from Homebrew): the prompt and plugins zshrc loads,
 # cloned into ~/.local/share/zsh-plugins/<name>
@@ -41,7 +41,7 @@ zsh/fzf-tab                  commit   https://github.com/Aloxaf/fzf-tab         
 
 # nvim/lua/plugins/lsp.lua: Mason's package registry. This one pin fixes the version of every
 # language server, formatter, linter and debug adapter; nvim/scripts/bootstrap.lua installs them.
-mason-registry               release  https://github.com/mason-org/mason-registry                     2026-12-13-sleepy-rule
+mason-registry               release  https://github.com/mason-org/mason-registry                     2026-12-14-yearly-period
 
 # install.d/tmux.sh: TPM and the plugins tmux.conf lists, cloned into ~/.tmux/plugins/<name>
 tmux/tpm                     commit   https://github.com/tmux-plugins/tpm                             e261deb1b47614eed3400089ce7197dc68acc4eb
