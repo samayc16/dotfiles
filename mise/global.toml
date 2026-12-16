@@ -27,7 +27,7 @@
 "github:neovim/neovim" = { version = "0.12.7", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "nvim-linux-x86_64.tar.gz" }, linux-arm64 = { asset_pattern = "nvim-linux-arm64.tar.gz" } } }
 # nvim-treesitter (main) needs CLI ≥ 0.26.1. The GitHub release binaries need glibc 2.39
 # (no Debian 12 / RHEL 9); the conda-forge build runs on glibc ≥ 2.17.
-"conda:tree-sitter-cli" = { version = "0.27.2", os = ["linux"] }
+"conda:tree-sitter-cli" = { version = "0.27.3", os = ["linux"] }
 "github:tmux/tmux-builds" = { version = "3.8a", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "tmux-*-linux-x86_64.tar.gz" }, linux-arm64 = { asset_pattern = "tmux-*-linux-arm64.tar.gz" } } }
 
 # Shell tools used by the aliases, fzf widgets and lazygit config
@@ -37,7 +37,7 @@
 "github:eza-community/eza" = { version = "0.23.5", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "eza_x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "eza_aarch64-unknown-linux-gnu.tar.gz" } } }
 "github:dandavison/delta" = { version = "0.23.0", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "delta-*-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "delta-*-aarch64-unknown-linux-gnu.tar.gz" } } }
 "github:ajeetdsouza/zoxide" = { version = "0.11.0", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "zoxide-*-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "zoxide-*-aarch64-unknown-linux-musl.tar.gz" } } }
-fzf = { version = "0.75.0", os = ["linux"] }         # Go: static
+fzf = { version = "0.76.0", os = ["linux"] }         # Go: static
 lazygit = { version = "0.68.0", os = ["linux"] }     # Go: static
 gh = { version = "2.107.0", os = ["linux"] }         # Go: static
 jq = { version = "1.8.2", os = ["linux"] }           # upstream's static build
