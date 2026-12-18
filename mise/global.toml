@@ -35,25 +35,25 @@
 "github:sharkdp/fd" = { version = "10.5.2", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "fd-*-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "fd-*-aarch64-unknown-linux-musl.tar.gz" } } }
 "github:sharkdp/bat" = { version = "0.27.0", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "bat-*-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "bat-*-aarch64-unknown-linux-musl.tar.gz" } } }
 "github:eza-community/eza" = { version = "0.23.5", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "eza_x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "eza_aarch64-unknown-linux-gnu.tar.gz" } } }
-"github:dandavison/delta" = { version = "0.23.0", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "delta-*-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "delta-*-aarch64-unknown-linux-gnu.tar.gz" } } }
+"github:dandavison/delta" = { version = "0.24.0", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "delta-*-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "delta-*-aarch64-unknown-linux-gnu.tar.gz" } } }
 "github:ajeetdsouza/zoxide" = { version = "0.11.0", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "zoxide-*-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "zoxide-*-aarch64-unknown-linux-musl.tar.gz" } } }
 fzf = { version = "0.76.0", os = ["linux"] }         # Go: static
 lazygit = { version = "0.68.0", os = ["linux"] }     # Go: static
-gh = { version = "2.107.0", os = ["linux"] }         # Go: static
+gh = { version = "2.108.0", os = ["linux"] }         # Go: static
 jq = { version = "1.8.2", os = ["linux"] }           # upstream's static build
 
 # History search (Ctrl-R), the tmux session picker (prefix T), file manager (y), process viewer and
 # per-directory environments: all static (Rust/C++ musl builds, Go). direnv ships a bare binary,
 # which `bin` names.
 "github:atuinsh/atuin" = { version = "18.28.0", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "atuin-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "atuin-aarch64-unknown-linux-musl.tar.gz" } } }
-"github:joshmedeski/sesh" = { version = "2.37.0", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "sesh_Linux_x86_64.tar.gz" }, linux-arm64 = { asset_pattern = "sesh_Linux_arm64.tar.gz" } } }
+"github:joshmedeski/sesh" = { version = "2.38.0", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "sesh_Linux_x86_64.tar.gz" }, linux-arm64 = { asset_pattern = "sesh_Linux_arm64.tar.gz" } } }
 "github:sxyazi/yazi" = { version = "26.9.1", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "yazi-x86_64-unknown-linux-musl.zip" }, linux-arm64 = { asset_pattern = "yazi-aarch64-unknown-linux-musl.zip" } } }
 "github:aristocratos/btop" = { version = "1.4.8", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "btop-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "btop-aarch64-unknown-linux-musl.tar.gz" } } }
 "github:direnv/direnv" = { version = "2.38.2", os = ["linux"], bin = "direnv", platforms = { linux-x64 = { asset_pattern = "direnv.linux-amd64" }, linux-arm64 = { asset_pattern = "direnv.linux-arm64" } } }
 
 # Runtimes for language servers (mason installs npm/pip-based servers with these)
 node = { version = "26.15.0", os = ["linux"] }
-"github:astral-sh/uv" = { version = "0.13.15", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "uv-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "uv-aarch64-unknown-linux-musl.tar.gz" } } }
+"github:astral-sh/uv" = { version = "0.13.17", os = ["linux"], platforms = { linux-x64 = { asset_pattern = "uv-x86_64-unknown-linux-musl.tar.gz" }, linux-arm64 = { asset_pattern = "uv-aarch64-unknown-linux-musl.tar.gz" } } }
 
 [settings]
 # Prefer prebuilt release binaries; never prompt (CI / unattended installs).
