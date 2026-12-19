@@ -32,7 +32,7 @@
   "nvim-lspconfig": { "branch": "master", "commit": "6658acf2ccc5234cc779207df69e0c82abb6b5f4" },
   "nvim-nio": { "branch": "master", "commit": "edcc181a875301dd21840189aa2f2f9ad69fc172" },
   "nvim-tetris": { "branch": "master", "commit": "d17c99fb527ada98ffb0212ffc87ccda6fd4f7d9" },
-  "nvim-treesitter": { "branch": "main", "commit": "b0556dc1115965e15577d08f8b97ff5dad48c849" },
+  "nvim-treesitter": { "branch": "main", "commit": "dcd974bfc868509cefdee8260fb2b53f3bbed9ab" },
   "nvim-treesitter-context": { "branch": "master", "commit": "020b45f4e7ae427bbd1f2379079c13b34319fd3b" },
   "nvim-web-devicons": { "branch": "master", "commit": "a4ae0b8c865d28e45eb364168ec0548cc54ab82b" },
   "nvimesweeper": { "branch": "master", "commit": "a75828943e4279cd850ad6a6cff4c49238997573" },
